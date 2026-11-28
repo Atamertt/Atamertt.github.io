@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atamert Cam</title>
+<meta name="description" content="Salih Atamert Cam, third-year Computer Science Specialist at the University of Toronto focused on AI and computer systems. Looking for Summer 2027 software engineering internships in Canada.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;600;700&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&display=swap" rel="stylesheet">
+<style>
+/* VOICE personal site with a game at the top: warm, a little playful, still easy for a recruiter to scan
+   IDEA a snowy voxel island at dusk; each building is a section (cabin, workshop, lookout tower, igloo, post office)
+   PICTURE the live 3D world, full screen: walk with WASD, look by dragging, aurora over the mountains, campfire at the centre
+   COLOUR dusk sky #0c1736 to horizon #7f9fcf in the game; below it snow #f3f7fd ground, ink #10203f, pine #1d5a43, campfire #e8672a accent
+   TYPE Pixelify Sans for names, headings and game labels + Nunito Sans for reading
+   LAYOUT laptop: game fills the first screen with a slim HUD, sections follow on snow; phone: game is most of the screen with a joystick, sections stack */
+:root{color-scheme:light;--snow:#f3f7fd;--snow2:#e6eef9;--ink:#10203f;--muted:#4a5b7a;--pine:#1d5a43;--fire:#e8672a;--ice:#9fd3ef;--night:#0c1736;--line:#c9d6ea}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--snow);color:var(--ink);font:17px/1.6 "Nunito Sans",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+a{color:var(--pine);text-underline-offset:3px;font-weight:600}
+a:hover{color:var(--fire)}
+:focus-visible{outline:3px solid var(--fire);outline-offset:3px}
+h1,h2,h3,.px{font-family:"Pixelify Sans","Trebuchet MS",system-ui,sans-serif}
+.band{padding-block:clamp(36px,5vw,72px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.game{position:relative;height:100svh;min-height:560px;max-height:1000px;background:var(--night);overflow:hidden;color:#fff}
+.game canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.game canvas:active{cursor:grabbing}
+.hud{position:absolute;left:0;right:0;top:0;z-index:3;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:10px 20px;padding:14px max(2vw,14px);pointer-events:none}
+.hud>*{pointer-events:auto}
+.who{background:rgba(12,23,54,.72);border-radius:14px;padding:10px 14px;max-width:min(420px,100%)}
+.who b{display:block;font:600 22px/1.1 "Pixelify Sans",sans-serif}
+.who span{font-size:14px;color:#d6e2f6}
+.who a{color:#ffd79a;font-size:14px}
+.warp{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.wbtn{min-height:44px;padding:0 14px;border-radius:12px;border:2px solid rgba(255,255,255,.35);background:rgba(12,23,54,.72);color:#fff;font:600 16px/1 "Pixelify Sans",sans-serif;cursor:pointer}
+.wbtn:hover{border-color:#ffd79a}
+.labels{position:absolute;inset:0;z-index:2;pointer-events:none}
+.lab{position:absolute;left:0;top:0;transform:translate(-50%,-100%);pointer-events:auto;border:0;cursor:pointer;padding:6px 12px 7px;border-radius:10px;background:rgba(255,255,255,.92);color:var(--ink);font:600 17px/1.1 "Pixelify Sans",sans-serif;box-shadow:0 3px 0 rgba(12,23,54,.45);white-space:nowrap;display:grid;justify-items:center}
+.lab small{font:600 12px/1.2 "Nunito Sans",sans-serif;color:var(--muted)}
+.lab[hidden]{display:none}
+.lab.near{background:#ffd79a}
+.prompt{position:absolute;left:50%;bottom:64px;transform:translateX(-50%);z-index:3;min-height:48px;padding:0 20px;border-radius:14px;border:0;background:#ffd79a;color:var(--ink);font:600 18px/1 "Pixelify Sans",sans-serif;cursor:pointer;box-shadow:0 4px 0 rgba(12,23,54,.5)}
+.prompt[hidden],.keys[hidden],.stick[hidden],.jump[hidden],.start[hidden],.nogl[hidden]{display:none}
+.keys{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:3;margin:0;padding:8px 14px;border-radius:12px;background:rgba(12,23,54,.72);font-size:14px;color:#e3ecfa;white-space:nowrap;max-width:calc(100% - 28px);overflow:hidden;text-overflow:ellipsis}
+.stick{position:absolute;left:22px;bottom:26px;z-index:3;width:124px;height:124px;border-radius:50%;background:rgba(255,255,255,.16);border:2px solid rgba(255,255,255,.4);touch-action:none}
+.stick span{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:rgba(255,255,255,.85)}
+.jump{position:absolute;right:22px;bottom:40px;z-index:3;width:76px;height:76px;border-radius:50%;border:2px solid rgba(255,255,255,.5);background:rgba(12,23,54,.6);color:#fff;font:600 16px/1 "Pixelify Sans",sans-serif;touch-action:none}
+.start{position:absolute;inset:0;z-index:4;display:grid;place-items:center;padding:16px;background:linear-gradient(180deg,rgba(12,23,54,.15),rgba(12,23,54,.55))}
+.card{max-width:460px;padding:26px 26px 22px;border-radius:20px;background:rgba(255,255,255,.95);color:var(--ink);box-shadow:0 8px 0 rgba(12,23,54,.5);display:grid;gap:12px;justify-items:start}
+.card h1{margin:0;font-size:clamp(34px,6vw,48px);line-height:1.02;font-weight:700}
+.card p{margin:0;color:var(--muted)}
+.status{display:inline-flex;align-items:center;gap:10px;font-weight:600;color:var(--ink)}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--fire);box-shadow:0 0 0 3px rgba(232,103,42,.25);flex:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:14px;border:2px solid var(--pine);background:var(--pine);color:#fff;font:600 18px/1 "Pixelify Sans",sans-serif;cursor:pointer;text-decoration:none}
+.btn:hover{background:#174a37;color:#fff}
+.btn.ghost{background:transparent;color:var(--pine)}
+.btn.ghost:hover{background:var(--snow2);color:var(--pine)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.nogl{position:absolute;inset:auto 16px 16px;z-index:4;margin:0;padding:14px;border-radius:12px;background:#fff;color:var(--ink)}
+.sec:nth-of-type(even){background:var(--snow2)}
+.sec h2{margin:0 0 18px;font-size:clamp(34px,4.6vw,50px);line-height:1.05;font-weight:700}
+.where{display:block;margin:-10px 0 18px;color:var(--muted);font-size:15px}
+.sec p{margin:0 0 14px;max-width:68ch}
+.about{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px 56px;align-items:start}
+.facts{margin:0;padding:18px 20px;border:2px solid var(--line);border-radius:16px;background:#fff}
+.facts dt{font:600 16px/1.3 "Pixelify Sans",sans-serif;color:var(--pine)}
+.facts dd{margin:0 0 12px}
+.facts dd:last-child{margin:0}
+.projects{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 40px}
+.proj{padding:22px 0;border-top:2px solid var(--line)}
+.proj h3{margin:0;font-size:24px;line-height:1.15;font-weight:600}
+.ctx{margin:4px 0 10px !important;color:var(--muted);font-size:15px}
+.proj ul{margin:10px 0 12px;padding-left:20px}
+.proj li{margin-bottom:6px}
+.feat{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:0 48px}
+.feat h3{font-size:30px}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.tags li{margin:0;padding:3px 10px;border-radius:8px;background:#fff;border:1px solid var(--line);font-size:13px;color:var(--muted)}
+.time{list-style:none;margin:0;padding:0;max-width:900px}
+.time li{display:grid;grid-template-columns:9.5em minmax(0,1fr);gap:4px 24px;padding:14px 0;border-top:2px solid var(--line)}
+.time .when{font:600 17px/1.5 "Pixelify Sans",sans-serif;color:var(--pine);white-space:nowrap}
+.time b{font-weight:700}
+.time p{margin:2px 0 0;color:var(--muted)}
+.next .when{color:var(--fire)}
+.skills{display:grid;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));gap:20px 40px}
+.skills h3{margin:0 0 8px;font-size:21px;font-weight:600;color:var(--pine)}
+.skills ul{margin:0;padding-left:18px}
+.skills li{margin-bottom:4px}
+.contact{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:28px 56px;align-items:start}
+.links{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:10px}
+.links li{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
+.links .k{font:600 16px/1.3 "Pixelify Sans",sans-serif;color:var(--pine);width:5.5em}
+.links a{overflow-wrap:anywhere}
+form{display:grid;gap:12px;padding:20px;border:2px solid var(--line);border-radius:16px;background:#fff}
+label{font-weight:600;font-size:15px}
+input,textarea{width:100%;font:16px/1.4 "Nunito Sans",system-ui,sans-serif;color:var(--ink);background:var(--snow);border:2px solid var(--line);border-radius:10px;padding:10px 12px}
+textarea{min-height:130px;resize:vertical}
+.count,.note{font-size:14px;color:var(--muted)}
+.small{min-height:44px;padding:0 14px;font-size:15px}
+footer{padding-top:28px;padding-bottom:36px;color:var(--muted);font-size:15px;background:var(--ink);color:#d6e2f6}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px}
+footer a{color:#ffd79a}
+dialog{width:min(820px,calc(100vw - 32px));max-height:min(86svh,900px);padding:0;border:0;border-radius:20px;background:var(--snow);color:var(--ink);box-shadow:0 10px 0 rgba(12,23,54,.45)}
+dialog::backdrop{background:rgba(12,23,54,.55)}
+.dhead{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;background:#fff;border-bottom:2px solid var(--line);z-index:1}
+.dhead h2{margin:0;font-size:30px;line-height:1.1}
+.dbody{padding:20px 22px 8px}
+.dbody .about,.dbody .contact,.dbody .feat,.dbody .projects{grid-template-columns:minmax(0,1fr)}
+.dfoot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;padding:14px 20px 18px;border-top:2px solid var(--line)}
+@media(max-width:900px){.about,.contact,.feat,.projects{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.warp{display:none}}
+.touch .keys{bottom:auto;top:96px;white-space:normal;text-align:center;width:max-content}
+@media(max-width:600px){body{font-size:16px}.time li{grid-template-columns:minmax(0,1fr)}.feat h3{font-size:26px}.game{height:88svh}.prompt{bottom:180px}}
+</style>
+</head>
+<body>
+<section class="game" id="game" aria-label="Explorable 3D winter island. Each building opens a section of this page.">
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <div class="labels" id="labels"></div>
+  <div class="hud">
+    <div class="who"><b id="hudName">Atamert</b><span>Computer Science at UofT. </span><a href="#about">Read the text version</a></div>
+    <nav class="warp" aria-label="Go to a building" id="warp"></nav>
+  </div>
+  <button class="prompt" id="prompt" type="button" hidden></button>
+  <p class="keys" id="keys" hidden>WASD or arrows to walk, drag to look, Space to jump, Shift to run, E to go inside</p>
+  <div class="stick" id="stick" hidden><span></span></div>
+  <button class="jump" id="jumpBtn" type="button" hidden>Jump</button>
+  <div class="start" id="start">
+    <div class="card">
+      <h1 id="name">Salih Atamert Cam</h1>
+      <p>Computer Science Specialist at the University of Toronto, focused on AI and computer systems.</p>
+      <span class="status"><span class="dot" aria-hidden="true"></span>Open to Summer 2027 software engineering internships in Canada</span>
+      <p>Walk around a snowy island. Each building holds part of my story.</p>
+      <div class="row"><button class="btn" id="startBtn" type="button">Start exploring</button><a class="btn ghost" href="#about">Read the text version</a></div>
+    </div>
+  </div>
+  <p class="nogl" id="nogl" hidden>This browser can't show the 3D island. Everything is written out below.</p>
+</section>
+
+<main>
+<section class="sec band" id="about" data-id="about">
+  <div class="wrap">
+    <h2>About me</h2><span class="where">The cabin</span>
+    <div class="body about">
+      <div>
+        <p>I'm a third-year Computer Science Specialist at the University of Toronto, working toward the AI and Computer Systems focuses.</p>
+        <p>I got into machine learning in high school, leading development on a Marmara University research team that trained a reinforcement learning agent to find its way out of a maze. Now I'm most interested in where systems and ML meet: serving models, making inference faster and cheaper, and the memory tricks underneath. My favourite example so far is how vLLM's PagedAttention borrows paging, the same idea I'm studying in operating systems.</p>
+        <p>Long term, I want to build AI products that people actually use.</p>
+      </div>
+      <dl class="facts">
+        <dt>Studying now</dt><dd>Operating systems, machine learning and databases (CSC369, CSC311, CSC343)</dd>
+        <dt>Looking for</dt><dd>A Summer 2027 software engineering internship in Canada</dd>
+        <dt>Most curious about</dt><dd>Model serving, inference optimization, ML infrastructure</dd>
+        <dt>Based in</dt><dd>Toronto</dd>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="sec band" id="projects" data-id="projects">
+  <div class="wrap">
+    <h2>Projects</h2><span class="where">The workshop</span>
+    <div class="body projects">
+      <article class="proj feat">
+        <div>
+          <h3>Banking and trading platform</h3>
+          <p class="ctx">CSC207 team project, 6 people, 2025–26</p>
+          <p>A trading simulator running on live stock and exchange-rate data. We had no assigned lead, so I took the role: I ran the first meeting, pitched the idea we picked, and led the design of the use cases and interfaces before we split the work.</p>
+          <ul class="tags"><li>Java</li><li>Clean Architecture</li><li>REST APIs</li><li>JSON</li></ul>
+        </div>
+        <ul>
+          <li>Set up the codebase as a Clean Architecture skeleton, keeping business logic apart from the UI and the external APIs, with a sample use case showing the pattern end to end.</li>
+          <li>Split the work by use case so six people could build in parallel.</li>
+          <li>Designed the JSON data store for user data.</li>
+          <li>Built the currency exchange and live rate display use cases. Teammates reused the rate display in their own features.</li>
+        </ul>
+      </article>
+      <article class="proj">
+        <h3>Thread synchronization library</h3>
+        <p class="ctx">CSC369 coursework, Fall 2026</p>
+        <p>Blocking locks, condition variables and deadlock detection for a user-level thread library in C.</p>
+        <ul>
+          <li>Locks hand ownership straight to the next waiter, so threads are served in order.</li>
+          <li>Condition variables release the lock and sleep in one step, so no wakeup is lost.</li>
+          <li>Deadlock detection follows the chain of who is waiting on whom and refuses the wait that would close a cycle.</li>
+          <li>Passed every provided test suite. The code stays private under course policy.</li>
+        </ul>
+        <ul class="tags"><li>C</li><li>Concurrency</li><li>Operating systems</li></ul>
+      </article>
+      <article class="proj">
+        <h3>Comparing model families</h3>
+        <p class="ctx">CSC311 team project, Fall 2026, in progress</p>
+        <p>Our team trains three different model families on the same prediction task and compares how they do. I'm building the random forest.</p>
+        <ul class="tags"><li>Python</li><li>Machine learning</li><li>Random forests</li></ul>
+      </article>
+      <article class="proj">
+        <h3>Reinforcement learning maze agent</h3>
+        <p class="ctx">Research team at Marmara University, high school</p>
+        <p>Led development on a team applying reinforcement learning to maze navigation, training an agent through trial and error to find the exit. This is where I got hooked on ML.</p>
+        <ul class="tags"><li>Reinforcement learning</li><li>Research</li></ul>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="sec band" id="journey" data-id="journey">
+  <div class="wrap">
+    <h2>Journey</h2><span class="where">The lookout tower</span>
+    <div class="body">
+      <p>University of Toronto, Honours BSc, Computer Science Specialist, expected 2028. Dean's List.</p>
+      <ol class="time">
+        <li><span class="when">High school</span><div><b>Reinforcement learning research</b><p>Led development on a Marmara University team training a maze-solving agent.</p></div></li>
+        <li><span class="when">2024</span><div><b>Started Computer Science at UofT</b></div></li>
+        <li><span class="when">2025–26</span><div><b>Software design, systems programming, data structures</b><p>Led the CSC207 trading platform team, wrote my first C in CSC209, and took CSC263.</p></div></li>
+        <li><span class="when">Fall 2026</span><div><b>Operating systems, machine learning, databases</b><p>CSC369, CSC311 and CSC343.</p></div></li>
+        <li><span class="when">Winter 2027</span><div><b>Algorithms, AI, parallel programming, software engineering</b><p>Planned: CSC373, CSC384, CSC367 and CSC301.</p></div></li>
+        <li class="next"><span class="when">Summer 2027</span><div><b>Next: a software engineering internship</b><p>Looking for teams in Canada, especially anywhere near ML systems.</p></div></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="sec band" id="skills" data-id="skills">
+  <div class="wrap">
+    <h2>Skills</h2><span class="where">The igloo</span>
+    <div class="body skills">
+      <div><h3>Languages</h3><ul><li>Python</li><li>C</li><li>Java</li><li>SQL</li></ul></div>
+      <div><h3>Systems</h3><ul><li>Threads, locks and condition variables</li><li>Virtual memory and page replacement</li><li>File systems, down to reading FAT32 by hand</li><li>PostgreSQL with psycopg2</li></ul></div>
+      <div><h3>Machine learning</h3><ul><li>Training and evaluating models</li><li>Neural networks and backpropagation</li><li>Random forests, Naive Bayes, GDA</li></ul></div>
+      <div><h3>Tools and habits</h3><ul><li>Git and LaTeX</li><li>Clean Architecture</li><li>AI coding tools, with every output checked by tests and review</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec band" id="contact" data-id="contact">
+  <div class="wrap">
+    <h2>Contact</h2><span class="where">The post office</span>
+    <div class="body contact">
+      <div>
+        <p>I'm looking for a Summer 2027 software engineering internship in Canada. If your team works on anything near ML systems, I'd especially like to hear from you.</p>
+        <ul class="links" id="links"></ul>
+      </div>
+      <form id="mail" data-noclone>
+        <label for="c-subj">Subject</label>
+        <input id="c-subj" name="subject" maxlength="120" value="Summer 2027 internship">
+        <label for="c-msg">Message</label>
+        <textarea id="c-msg" name="message" maxlength="2000" placeholder="Hi Atamert, ..."></textarea>
+        <div class="row"><span class="count" id="count">0/2000</span></div>
+        <div class="row">
+          <button class="btn" type="submit">Open in my email app</button>
+          <button class="btn ghost" type="button" id="copyMsg">Copy message</button>
+        </div>
+        <p class="note" id="mailNote" role="status">This writes the email for you. Nothing is sent from this page.</p>
+      </form>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="band"><div class="wrap"><span>Salih Atamert Cam, Toronto, 2026</span><a href="#game">Back to the island</a></div></footer>
+
+<dialog id="panel" aria-labelledby="ptitle">
+  <div class="dhead"><h2 id="ptitle"></h2><button class="btn ghost small" type="button" id="pclose">Close</button></div>
+  <div class="dbody" id="pbody"></div>
+  <div class="dfoot"><button class="btn ghost small" type="button" id="pprev"></button><button class="btn ghost small" type="button" id="pnext"></button></div>
+</dialog>
+
+<script>
+{
+// ===== Edit your details here =====
+const CONFIG = {
+  name: "Salih Atamert Cam",
+  short: "Atamert",
+  email: "xsalihatamertcam@gmail.com",
+  github: "https://github.com/Atamertt",
+  linkedin: "https://www.linkedin.com/in/atamertcam/",
+  resume: ""
+};
+
+const $ = s => document.querySelector(s);
+const esc = v => String(v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const touch = matchMedia("(pointer: coarse)").matches;
+
+// ===== Page content =====
+$("#name").textContent = CONFIG.name; $("#hudName").textContent = CONFIG.name;
+const rows = [];
+if (CONFIG.email) rows.push(`<li><span class="k">Email</span><a href="mailto:${esc(CONFIG.email)}">${esc(CONFIG.email)}</a><button class="btn ghost small" type="button" data-copy="${esc(CONFIG.email)}">Copy</button></li>`);
+if (CONFIG.github) rows.push(`<li><span class="k">GitHub</span><a href="${esc(CONFIG.github)}">${esc(CONFIG.github.replace(/^https?:\/\/(www\.)?/, ""))}</a></li>`);
+if (CONFIG.linkedin) rows.push(`<li><span class="k">LinkedIn</span><a href="${esc(CONFIG.linkedin)}">${esc(CONFIG.linkedin.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, ""))}</a></li>`);
+if (CONFIG.resume) rows.push(`<li><span class="k">Resume</span><a href="${esc(CONFIG.resume)}">Open my resume</a></li>`);
+$("#links").innerHTML = rows.join("");
+if (!CONFIG.email) $("#mail").hidden = true;
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-copy]"); if (!b) return;
+  const old = b.textContent;
+  Promise.resolve().then(() => navigator.clipboard.writeText(b.dataset.copy))
+    .then(() => { b.textContent = "Copied"; }, () => { b.textContent = "Select and copy"; })
+    .finally(() => setTimeout(() => { b.textContent = old; }, 1800));
+});
+const msg = $("#c-msg"), note = $("#mailNote");
+msg.addEventListener("input", () => { $("#count").textContent = `${msg.value.length}/2000`; });
+$("#mail").addEventListener("submit", e => {
+  e.preventDefault();
+  if (!msg.value.trim()) { note.textContent = "Write a message first, then open it in your email app."; msg.focus(); return; }
+  try { window.location.href = `mailto:${CONFIG.email}?subject=${encodeURIComponent($("#c-subj").value)}&body=${encodeURIComponent(msg.value)}`; } catch (err) {}
+  note.textContent = `Your email app should open with the message filled in. If it doesn't, copy the message and send it to ${CONFIG.email}.`;
+});
+$("#copyMsg").addEventListener("click", () => {
+  if (!msg.value.trim()) { note.textContent = "Write a message first, then copy it."; msg.focus(); return; }
+  Promise.resolve().then(() => navigator.clipboard.writeText(`Subject: ${$("#c-subj").value}\n\n${msg.value}`))
+    .then(() => { note.textContent = `Copied. Paste it into an email to ${CONFIG.email}.`; },
+          () => { note.textContent = "Copying isn't allowed here. Select the message and copy it yourself."; });
+});
+
+// ===== Panel =====
+const ORDER = ["about", "projects", "journey", "skills", "contact"];
+const sec = Object.fromEntries([...document.querySelectorAll(".sec")].map(s => [s.dataset.id, s]));
+const panel = $("#panel"), pbody = $("#pbody");
+const title = id => sec[id].querySelector("h2").textContent;
+function fillPanel(id) {
+  $("#ptitle").textContent = title(id);
+  const c = sec[id].querySelector(".body").cloneNode(true);
+  c.querySelectorAll("[data-noclone]").forEach(n => n.remove());
+  c.querySelectorAll("[id]").forEach(n => n.removeAttribute("id"));
+  if (id === "contact" && CONFIG.email) { const p = document.createElement("p"); p.innerHTML = `<a href="#contact" data-jump>Write me a message</a>`; c.appendChild(p); }
+  pbody.replaceChildren(c);
+  const i = ORDER.indexOf(id), pv = ORDER[(i + 4) % 5], nx = ORDER[(i + 1) % 5];
+  $("#pprev").textContent = `Previous: ${title(pv)}`; $("#pprev").dataset.to = pv;
+  $("#pnext").textContent = `Next: ${title(nx)}`; $("#pnext").dataset.to = nx;
+  pbody.scrollTop = 0; panel.scrollTop = 0;
+}
+function openPanel(id) { fillPanel(id); if (!panel.open) { try { panel.showModal(); } catch (err) { panel.setAttribute("open", ""); } } }
+$("#pclose").addEventListener("click", () => panel.close());
+$("#pprev").addEventListener("click", e => fillPanel(e.currentTarget.dataset.to));
+$("#pnext").addEventListener("click", e => fillPanel(e.currentTarget.dataset.to));
+panel.addEventListener("click", e => { if (e.target === panel || e.target.closest("[data-jump]")) panel.close(); });
+
+// ===== WebGL setup =====
+const game = $("#game"), cv = $("#gl");
+const gl = cv.getContext("webgl", { antialias: true, alpha: false }) || cv.getContext("experimental-webgl");
+if (!gl) { $("#nogl").hidden = false; $("#start").hidden = true; }
+else boot();
+
+function boot() {
+// ---------- math ----------
+const V = { sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], cross: (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], dot: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], norm: a => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; } };
+const M = {
+  id: () => { const m = new Float32Array(16); m[0] = m[5] = m[10] = m[15] = 1; return m; },
+  mul(a, b) { const o = new Float32Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) { let s = 0; for (let k = 0; k < 4; k++) s += a[k * 4 + r] * b[c * 4 + k]; o[c * 4 + r] = s; } return o; },
+  persp(fy, asp, n, f) { const t = 1 / Math.tan(fy / 2), m = new Float32Array(16); m[0] = t / asp; m[5] = t; m[10] = (f + n) / (n - f); m[11] = -1; m[14] = 2 * f * n / (n - f); return m; },
+  look(e, c, u) { const z = V.norm(V.sub(e, c)), x = V.norm(V.cross(u, z)), y = V.cross(z, x); return new Float32Array([x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -V.dot(x, e), -V.dot(y, e), -V.dot(z, e), 1]); },
+  T(x, y, z) { const m = M.id(); m[12] = x; m[13] = y; m[14] = z; return m; },
+  S(x, y, z) { const m = M.id(); m[0] = x; m[5] = y; m[10] = z; return m; },
+  Ry(a) { const m = M.id(), c = Math.cos(a), s = Math.sin(a); m[0] = c; m[2] = -s; m[8] = s; m[10] = c; return m; },
+  Rx(a) { const m = M.id(), c = Math.cos(a), s = Math.sin(a); m[5] = c; m[6] = s; m[9] = -s; m[10] = c; return m; },
+  chain(...ms) { return ms.reduce((a, b) => M.mul(a, b)); }
+};
+
+// ---------- shaders ----------
+function prog(vs, fs) {
+  const mk = (t, src) => { const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
+  const p = gl.createProgram(); gl.attachShader(p, mk(gl.VERTEX_SHADER, vs)); gl.attachShader(p, mk(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(p);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+  const u = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
+  for (let i = 0; i < n; i++) { const nm = gl.getActiveUniform(p, i).name.replace(/\[0\]$/, ""); u[nm] = gl.getUniformLocation(p, nm); }
+  return { p, u, a: nm => gl.getAttribLocation(p, nm) };
+}
+const LIGHTS = 16;
+const LIT = `uniform vec3 uCam,uFogCol,uAmb,uFire;uniform float uFogNear,uFogFar,uFireK;uniform vec3 uL[${LIGHTS}];
+vec3 lit(vec3 base,float l,vec3 w){vec3 c=base*uAmb*l;float df=distance(w,uFire);c+=base*vec3(1.,.55,.25)*uFireK*pow(max(0.,1.-df/15.),2.)*(.4+.6*l);
+for(int i=0;i<${LIGHTS};i++){float d=distance(w,uL[i]);c+=base*vec3(1.,.74,.4)*.8*pow(max(0.,1.-d/6.),2.);}return c;}
+vec3 fog(vec3 c,vec3 w){return mix(c,uFogCol,smoothstep(uFogNear,uFogFar,distance(w,uCam)));}`;
+const P_WORLD = prog(
+  `attribute vec3 aPos;attribute vec2 aUV;attribute float aL,aE;uniform mat4 uVP;varying vec2 vUV;varying float vL,vE;varying vec3 vW;
+   void main(){vUV=aUV;vL=aL;vE=aE;vW=aPos;gl_Position=uVP*vec4(aPos,1.);}`,
+  `precision mediump float;uniform sampler2D uTex;varying vec2 vUV;varying float vL,vE;varying vec3 vW;${LIT}
+   void main(){vec3 t=texture2D(uTex,vUV).rgb;vec3 c=mix(lit(t,vL,vW),t*1.2,vE);gl_FragColor=vec4(fog(c,vW),1.);}`);
+const P_SOLID = prog(
+  `attribute vec3 aPos,aN;uniform mat4 uVP,uM;varying vec3 vW,vN;void main(){vec4 w=uM*vec4(aPos,1.);vW=w.xyz;vN=normalize((uM*vec4(aN,0.)).xyz);gl_Position=uVP*w;}`,
+  `precision mediump float;uniform vec3 uColor;varying vec3 vW,vN;${LIT}
+   void main(){float l=.62+.38*max(dot(vN,normalize(vec3(.35,1.,.45))),0.);gl_FragColor=vec4(fog(lit(uColor,l,vW),vW),1.);}`);
+const P_PTS = prog(
+  `attribute vec3 aPos;uniform mat4 uVP;uniform vec3 uCam;uniform float uSize;void main(){gl_Position=uVP*vec4(aPos,1.);gl_PointSize=clamp(uSize/max(distance(aPos,uCam),.5),1.,48.);}`,
+  `precision mediump float;uniform vec4 uColor;void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(uColor.rgb,uColor.a*smoothstep(.5,.15,d));}`);
+const P_SKY = prog(
+  `attribute vec2 aP;varying vec2 vP;void main(){vP=aP;gl_Position=vec4(aP,.9999,1.);}`,
+  `#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+   uniform vec3 uF,uR,uU;uniform float uTan,uAsp,uT;varying vec2 vP;
+   float h(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+   void main(){vec3 d=normalize(uF+vP.x*uTan*uAsp*uR+vP.y*uTan*uU);float y=d.y;
+   vec3 hor=vec3(.50,.62,.81),mid=vec3(.15,.25,.49),zen=vec3(.035,.065,.17);
+   vec3 c=mix(hor,mid,smoothstep(0.,.28,y));c=mix(c,zen,smoothstep(.28,.95,y));
+   float s=h(floor(d*170.));c+=step(.9972,s)*smoothstep(.1,.45,y)*vec3(.9,.95,1.)*(.55+.45*sin(uT*1.7+s*60.));
+   float ang=atan(d.x,-d.z),north=smoothstep(-.25,.55,-d.z);
+   float band=.30+.06*sin(ang*3.+uT*.11)+.025*sin(ang*7.-uT*.19);
+   float a=exp(-pow((y-band)*11.,2.))*north,rip=.55+.45*sin(ang*24.+uT*.45+2.*sin(ang*5.+uT*.07));
+   c+=a*rip*vec3(.22,.95,.62)*.6+exp(-pow((y-band-.1)*8.,2.))*north*vec3(.5,.28,.9)*.2;
+   vec3 md=normalize(vec3(.55,.40,.74));float m=dot(d,md);c+=smoothstep(.9989,.9993,m)*vec3(.95,.94,.86)+pow(max(m,0.),300.)*vec3(.22,.26,.36);
+   gl_FragColor=vec4(c,1.);}`);
+
+// ---------- texture atlas (16px tiles, 8 x 4) ----------
+let seed = 20261127; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+const atlas = document.createElement("canvas"); atlas.width = 128; atlas.height = 64;
+const ax = atlas.getContext("2d");
+const hex = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+function tile(i, fn) {
+  const img = ax.createImageData(16, 16);
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const c = hex(fn(x, y)), o = (y * 16 + x) * 4; img.data[o] = c[0]; img.data[o + 1] = c[1]; img.data[o + 2] = c[2]; img.data[o + 3] = 255; }
+  ax.putImageData(img, (i % 8) * 16, Math.floor(i / 8) * 16);
+}
+const pick = (...cs) => { const r = rnd(); return cs[Math.min(cs.length - 1, Math.floor(r * cs.length))]; };
+const speck = (base, ...alts) => () => rnd() < .28 ? pick(...alts) : base;
+const snowPx = speck("#eef4fc", "#dfe9f7", "#ffffff", "#e6eefa");
+const dirtPx = speck("#7a5233", "#6a4529", "#8b6040", "#5e3d24");
+const leafPx = speck("#1f4d38", "#2b6247", "#173b2b", "#24573f");
+const cobPx = (x, y) => { const k = ((Math.floor((x + (y >> 2) * 3) / 5) * 7 + (y >> 2) * 13) % 4); return (x % 5 === 0 && (y + x) % 3 !== 0) || y % 4 === 0 ? "#5b6069" : ["#8d929b", "#7f848d", "#9aa0a8", "#868b94"][k]; };
+const plankPx = (x, y) => y % 4 === 3 ? "#7d5631" : ((x + (y >> 2) * 5) % 8 === 0 ? "#8a6038" : (rnd() < .2 ? "#b4834f" : "#a8794a"));
+const snowCap = (fn, base) => (x, y) => { const edge = 3 + ((x * 7 + 3) % 3 === 0 ? 1 : 0) + (x % 5 === 2 ? 1 : 0); return y < edge ? snowPx() : base(x, y); };
+tile(0, snowPx);
+tile(1, snowCap(null, dirtPx));
+tile(2, dirtPx);
+tile(3, (x, y) => (rnd() < .07 ? "#6b7079" : speck("#8d929b", "#7f848d", "#a2a7ae")()));
+tile(4, (x, y) => (x + y) % 9 === 0 || (x - y + 16) % 13 === 0 ? "#dff3fc" : speck("#a9d8f2", "#b6def4", "#9ccfee")());
+tile(5, (x, y) => { const d = Math.max(Math.abs(x - 7.5), Math.abs(y - 7.5)); return d > 6.5 ? "#4a321e" : (Math.floor(d) % 2 ? "#b88c5a" : "#a47a4b"); });
+tile(6, (x, y) => (x % 4 === 0 || (x % 4 === 2 && rnd() < .3)) ? "#4a321e" : (rnd() < .2 ? "#6b4a2d" : "#5c3f26"));
+tile(7, plankPx);
+tile(8, leafPx);
+tile(9, (x, y) => rnd() < .2 ? pick("#2b6247", "#1f4d38") : snowPx());
+tile(10, cobPx);
+tile(11, (x, y) => x === 0 || y === 0 || x === 15 || y === 15 ? "#e9f6fd" : ((x - y === 3 || x - y === 4) ? "#ffffff" : "#bfe3f5"));
+tile(12, (x, y) => rnd() < .16 ? "#c4d2e3" : speck("#d9e4f0", "#cfdbea")());
+tile(13, (x, y) => (y % 4 === 3 || (x + (y >> 2) % 2 * 4) % 8 === 7) ? "#cdbfae" : (rnd() < .2 ? "#8a3f31" : "#9b4a3a"));
+tile(14, (x, y) => x < 2 || x > 13 || y < 2 || y > 13 ? "#3a2a1c" : ((x - 7.5) ** 2 + (y - 7.5) ** 2 < 14 ? "#fff3c4" : "#ffd479"));
+tile(15, (x, y) => (y % 5 === 4 || (x + (Math.floor(y / 5) % 2) * 4) % 8 === 0) ? "#cfdeee" : speck("#eaf3fb", "#f6faff")());
+tile(16, (x, y) => { const t = y / 15 + (Math.sin(x * 1.7) * .15); return t < .3 ? "#fff1a8" : t < .6 ? "#ffc94a" : t < .85 ? "#ff8a2a" : "#e0521e"; });
+tile(17, (x, y) => x < 1 || x > 14 || y < 1 || y > 14 ? "#8f1f27" : (y > 5 && y < 8 && x > 3 && x < 12 ? "#2a1418" : "#c8323a"));
+tile(18, speck("#3b3f48", "#2f333b", "#4a4f59"));
+tile(19, (x, y) => x < 3 || x > 12 || y < 3 || y > 12 ? cobPx(x, y) : (y > 8 ? "#ffb03a" : "#ff7a2a"));
+tile(20, snowCap(null, cobPx));
+tile(21, snowCap(null, plankPx));
+tile(22, snowCap(null, (x, y) => rnd() < .3 ? pick("#7f848d", "#a2a7ae") : "#8d929b"));
+const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
+gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, atlas);
+gl.generateMipmap(gl.TEXTURE_2D);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST_MIPMAP_LINEAR);
+
+// ---------- blocks: [top, bottom, side, emissive, solid] ----------
+const B = { AIR: 0, SNOW: 1, DIRT: 2, STONE: 3, ICE: 4, LOG: 5, PLANK: 6, LEAVES: 7, COBBLE: 8, GLASS: 9, PATH: 10, BRICK: 11, LANTERN: 12, SNOWBRICK: 13, FIRE: 14, RED: 15, IRON: 16, FURNACE: 17, SNOWCOB: 18, SNOWPLANK: 19, BARRIER: 20, SNOWSTONE: 21 };
+const BT = [];
+BT[B.SNOW] = [0, 2, 1]; BT[B.DIRT] = [2, 2, 2]; BT[B.STONE] = [3, 3, 3]; BT[B.ICE] = [4, 4, 4]; BT[B.LOG] = [5, 5, 6]; BT[B.PLANK] = [7, 7, 7];
+BT[B.LEAVES] = [9, 8, 8]; BT[B.COBBLE] = [10, 10, 10]; BT[B.GLASS] = [11, 11, 11]; BT[B.PATH] = [12, 2, 1]; BT[B.BRICK] = [13, 13, 13];
+BT[B.LANTERN] = [14, 14, 14, 1]; BT[B.SNOWBRICK] = [15, 15, 15]; BT[B.FIRE] = [16, 16, 16, 1]; BT[B.RED] = [17, 17, 17]; BT[B.IRON] = [18, 18, 18];
+BT[B.FURNACE] = [10, 10, 19, 1]; BT[B.SNOWCOB] = [0, 10, 20]; BT[B.SNOWPLANK] = [0, 7, 21]; BT[B.SNOWSTONE] = [0, 3, 22];
+
+// ---------- world ----------
+const R = 34, SX = 2 * R + 1, SY = 30, SZ = 2 * R + 1;
+const W = new Uint8Array(SX * SY * SZ);
+const inb = (x, y, z) => x >= -R && x <= R && z >= -R && z <= R && y >= 0 && y < SY;
+const idx = (x, y, z) => (y * SZ + (z + R)) * SX + (x + R);
+const get = (x, y, z) => inb(x, y, z) ? W[idx(x, y, z)] : 0;
+const set = (x, y, z, t) => { if (inb(x, y, z)) W[idx(x, y, z)] = t; };
+const hsh = (x, z) => { let n = Math.imul(x, 374761393) + Math.imul(z, 668265263) | 0; n = Math.imul(n ^ (n >>> 13), 1274126177); n ^= n >>> 16; return (n >>> 0) / 4294967295; };
+const noise = (x, z) => { const xi = Math.floor(x), zi = Math.floor(z), fx = x - xi, fz = z - zi, sx = fx * fx * (3 - 2 * fx), sz = fz * fz * (3 - 2 * fz); const a = hsh(xi, zi), b = hsh(xi + 1, zi), c = hsh(xi, zi + 1), d = hsh(xi + 1, zi + 1); return a + (b - a) * sx + (c - a) * sz + (a - b - c + d) * sx * sz; };
+const GROUND = 5; // surface height of the plaza: top block at y=4, feet at y=5
+const height = new Int16Array(SX * SZ);
+const hi = (x, z) => (z + R) * SX + (x + R);
+for (let z = -R; z <= R; z++) for (let x = -R; x <= R; x++) {
+  const d = Math.hypot(x, z) / R;
+  let h = 4.2 + noise(x * .07, z * .07) * 2.2 + noise(x * .19 + 40, z * .19) * .8;
+  h += 13 * Math.exp(-(((z + 24) / 7.5) ** 2)) * (.45 + .9 * noise(x * .09 + 7, z * .09));
+  h = h * (1 - smooth(.8, .97, d)) + 1.5 * smooth(.8, .97, d);
+  height[hi(x, z)] = Math.round(h);
+}
+function smooth(a, b, x) { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }
+// buildings: centre, facing (direction the door looks), footprint w x d
+const BLD = [
+  { id: "about", name: "About me", sub: "The cabin", x: -15, z: -5, face: "+x", w: 7, d: 6, kind: "cabin" },
+  { id: "projects", name: "Projects", sub: "The workshop", x: 15, z: -5, face: "-x", w: 7, d: 6, kind: "workshop" },
+  { id: "journey", name: "Journey", sub: "The lookout tower", x: 0, z: -17, face: "+z", w: 5, d: 5, kind: "tower" },
+  { id: "skills", name: "Skills", sub: "The igloo", x: -14, z: 13, face: "+x", w: 9, d: 9, kind: "igloo" },
+  { id: "contact", name: "Contact", sub: "The post office", x: 14, z: 13, face: "-x", w: 5, d: 4, kind: "post" }
+];
+function toWorld(b, lx, lz) {
+  const hw = Math.floor(b.w / 2), hd = Math.floor(b.d / 2);
+  switch (b.face) {
+    case "+z": return [b.x - hw + lx, b.z + hd - lz];
+    case "-z": return [b.x + hw - lx, b.z - hd + lz];
+    case "+x": return [b.x + hd - lz, b.z + hw - lx];
+    default: return [b.x - hd + lz, b.z - hw + lx];
+  }
+}
+const pathCells = new Set();
+for (const b of BLD) {
+  const [dx, dz] = toWorld(b, Math.floor(b.w / 2), -2); b.door = [dx + .5, dz + .5];
+  for (let lz = -3; lz < b.d + 2; lz++) for (let lx = -2; lx < b.w + 2; lx++) { const [x, z] = toWorld(b, lx, lz); if (inb(x, 0, z)) height[hi(x, z)] = GROUND; }
+  const n = Math.ceil(Math.hypot(dx, dz));
+  for (let i = 0; i <= n; i++) { const px = Math.round(dx * i / n), pz = Math.round(dz * i / n); for (let ox = -1; ox <= 1; ox++) for (let oz = -1; oz <= 1; oz++) pathCells.add(`${px + ox},${pz + oz}`); }
+}
+for (let z = -10; z <= 10; z++) for (let x = -10; x <= 10; x++) if (Math.hypot(x, z) <= 10.5) height[hi(x, z)] = GROUND;
+for (const k of pathCells) { const [x, z] = k.split(",").map(Number); height[hi(x, z)] = GROUND; }
+// fill columns
+for (let z = -R; z <= R; z++) for (let x = -R; x <= R; x++) {
+  let h = height[hi(x, z)];
+  if (h < 4) { for (let y = 0; y < 3; y++) set(x, y, z, B.STONE); set(x, 3, z, B.ICE); continue; }
+  let steep = 0; for (const [ox, oz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (inb(x + ox, 0, z + oz)) steep = Math.max(steep, h - height[hi(x + ox, z + oz)]);
+  const mtn = h >= 8;
+  for (let y = 0; y < h; y++) set(x, y, z, y < h - 3 || mtn ? B.STONE : B.DIRT);
+  set(x, h - 1, z, pathCells.has(`${x},${z}`) ? B.PATH : (mtn ? B.SNOWSTONE : (steep >= 3 ? B.STONE : B.SNOW)));
+}
+const lanterns = [];
+const put = (b, lx, y, lz, t) => { const [x, z] = toWorld(b, lx, lz); set(x, y, z, t); if (t === B.LANTERN) lanterns.push([x + .5, y + .5, z + .5]); };
+const box = (b, x0, x1, y0, y1, z0, z1, t) => { for (let y = y0; y <= y1; y++) for (let lz = z0; lz <= z1; lz++) for (let lx = x0; lx <= x1; lx++) put(b, lx, y, lz, t); };
+for (const b of BLD) {
+  const w = b.w, d = b.d, mid = Math.floor(w / 2);
+  if (b.kind === "cabin") {
+    box(b, 0, w - 1, 4, 4, 0, d - 1, B.PLANK);
+    for (let y = 5; y <= 7; y++) for (let lz = 0; lz < d; lz++) for (let lx = 0; lx < w; lx++) {
+      const edgeX = lx === 0 || lx === w - 1, edgeZ = lz === 0 || lz === d - 1;
+      if (edgeX || edgeZ) put(b, lx, y, lz, edgeX && edgeZ ? B.LOG : B.PLANK);
+    }
+    box(b, mid, mid, 5, 6, 0, 0, B.AIR);
+    put(b, 0, 6, 2, B.GLASS); put(b, 0, 6, 3, B.GLASS); put(b, w - 1, 6, 2, B.GLASS); put(b, w - 1, 6, 3, B.GLASS); put(b, 1, 6, 0, B.GLASS); put(b, w - 2, 6, 0, B.GLASS);
+    for (let k = 0; k < 4; k++) box(b, -1, w, 8 + k, 8 + k, -1 + k, d - k, B.SNOWPLANK);
+    box(b, w - 2, w - 2, 5, 13, d - 2, d - 2, B.BRICK); b.chimney = toWorld(b, w - 2, d - 2);
+    put(b, mid - 2, 5, -1, B.LOG); put(b, mid - 2, 6, -1, B.LANTERN);
+    put(b, 1, 5, d - 2, B.PLANK); put(b, w - 2, 5, 1, B.LANTERN);
+  } else if (b.kind === "workshop") {
+    box(b, 0, w - 1, 4, 4, 0, d - 1, B.COBBLE);
+    for (let y = 5; y <= 7; y++) for (let lz = 0; lz < d; lz++) for (let lx = 0; lx < w; lx++) if (lx === 0 || lx === w - 1 || lz === 0 || lz === d - 1) put(b, lx, y, lz, (lx === 0 || lx === w - 1) && (lz === 0 || lz === d - 1) ? B.LOG : B.COBBLE);
+    box(b, mid - 1, mid + 1, 5, 6, 0, 0, B.AIR);
+    box(b, -1, w, 8, 8, -1, d, B.SNOWCOB);
+    put(b, 1, 5, d - 2, B.FURNACE); put(b, 1, 6, d - 2, B.FURNACE); put(b, w - 2, 5, d - 2, B.PLANK); put(b, w - 3, 5, d - 2, B.PLANK);
+    put(b, mid, 5, 3, B.IRON); put(b, 1, 7, 0, B.LANTERN); put(b, w - 2, 7, 0, B.LANTERN);
+  } else if (b.kind === "tower") {
+    box(b, 0, w - 1, 4, 4, 0, d - 1, B.COBBLE);
+    for (let y = 5; y <= 14; y++) for (let lz = 0; lz < d; lz++) for (let lx = 0; lx < w; lx++) if (lx === 0 || lx === w - 1 || lz === 0 || lz === d - 1) put(b, lx, y, lz, (lx === 0 || lx === w - 1) && (lz === 0 || lz === d - 1) ? B.LOG : B.COBBLE);
+    box(b, mid, mid, 5, 6, 0, 0, B.AIR);
+    for (const y of [9, 12]) { put(b, mid, y, 0, B.GLASS); put(b, mid, y, d - 1, B.GLASS); put(b, 0, y, 2, B.GLASS); put(b, w - 1, y, 2, B.GLASS); }
+    box(b, -1, w, 15, 15, -1, d, B.PLANK);
+    for (let lz = -1; lz <= d; lz++) for (let lx = -1; lx <= w; lx++) if ((lx === -1 || lx === w || lz === -1 || lz === d) && (lx + lz) % 2 === 0) put(b, lx, 16, lz, B.SNOWCOB);
+    put(b, mid, 16, 2, B.LANTERN); put(b, mid - 2, 5, -1, B.LOG); put(b, mid - 2, 6, -1, B.LANTERN);
+  } else if (b.kind === "igloo") {
+    const c = 4;
+    for (let y = 0; y <= 4; y++) for (let lz = 0; lz < 9; lz++) for (let lx = 0; lx < 9; lx++) { const r = Math.hypot(lx - c, y * 1.05, lz - c); if (r <= 4.4 && r > 3.3) put(b, lx, 5 + y, lz, B.SNOWBRICK); }
+    box(b, 0, 8, 4, 4, 0, 8, B.SNOWBRICK);
+    box(b, c - 1, c + 1, 5, 7, -2, 0, B.SNOWBRICK); box(b, c, c, 5, 6, -2, 1, B.AIR);
+    put(b, c, 5, c, B.LANTERN); put(b, c - 3, 5, -2, B.LOG); put(b, c - 3, 6, -2, B.LANTERN);
+  } else if (b.kind === "post") {
+    box(b, 0, w - 1, 4, 4, 0, d - 1, B.PLANK);
+    for (let y = 5; y <= 7; y++) for (let lz = 0; lz < d; lz++) for (let lx = 0; lx < w; lx++) if (lx === 0 || lx === w - 1 || lz === 0 || lz === d - 1) put(b, lx, y, lz, (lx === 0 || lx === w - 1) && (lz === 0 || lz === d - 1) ? B.LOG : B.PLANK);
+    box(b, mid, mid, 5, 6, 0, 0, B.AIR); put(b, 1, 6, 0, B.GLASS); put(b, w - 2, 6, 0, B.GLASS);
+    box(b, -1, w, 8, 8, -1, d, B.BRICK); box(b, 0, w - 1, 9, 9, 0, d - 1, B.SNOWPLANK);
+    put(b, w, 5, -2, B.LOG); put(b, w, 6, -2, B.RED); put(b, -1, 5, -2, B.LOG); put(b, -1, 6, -2, B.LANTERN);
+  }
+}
+// campfire and benches
+for (let z = -1; z <= 1; z++) for (let x = -1; x <= 1; x++) if (x || z) set(x, 5, z, B.COBBLE);
+set(0, 4, 0, B.LOG); set(0, 5, 0, B.BARRIER); set(0, 6, 0, B.BARRIER);
+for (let x = -1; x <= 1; x++) { set(x, 5, 4, B.LOG); set(x, 5, -4, B.LOG); }
+// lantern posts along paths
+for (const b of BLD) {
+  const [dx, dz] = b.door, len = Math.hypot(dx, dz), nx = -dz / len, nz = dx / len;
+  for (let t = 12; t < len - 5; t += 8) { const x = Math.round(dx * t / len + nx * 2.6), z = Math.round(dz * t / len + nz * 2.6); if (!pathCells.has(`${x},${z}`) && get(x, 5, z) === 0) { set(x, 5, z, B.LOG); set(x, 6, z, B.LANTERN); lanterns.push([x + .5, 6.5, z + .5]); } }
+}
+// trees
+const near = (x, z) => BLD.some(b => Math.abs(x - b.x) < b.w / 2 + 5 && Math.abs(z - b.z) < b.d / 2 + 5);
+let planted = 0;
+for (let tries = 0; tries < 900 && planted < 120; tries++) {
+  const x = Math.floor(rnd() * (SX - 8)) - R + 4, z = Math.floor(rnd() * (SZ - 8)) - R + 4, h = height[hi(x, z)];
+  if (h < 5 || h > 14 || Math.hypot(x, z) < 19 || near(x, z)) continue;
+  let blocked = false; for (let ox = -2; ox <= 2 && !blocked; ox++) for (let oz = -2; oz <= 2; oz++) if (pathCells.has(`${x + ox},${z + oz}`) || get(x + ox, h + 1, z + oz)) { blocked = true; break; }
+  if (blocked) continue;
+  const th = 4 + Math.floor(rnd() * 3);
+  for (let y = h; y < h + th; y++) set(x, y, z, B.LOG);
+  const rings = [2, 2, 1, 1, 0];
+  rings.forEach((r, k) => { const y = h + th - 3 + k; for (let ox = -r; ox <= r; ox++) for (let oz = -r; oz <= r; oz++) if (Math.abs(ox) + Math.abs(oz) <= r + (r === 2 ? 1 : 0) && !(ox === 0 && oz === 0 && k < 3)) if (!get(x + ox, y, z + oz)) set(x + ox, y, z + oz, B.LEAVES); });
+  set(x, h + th + 2, z, B.LEAVES); planted++;
+}
+const solid = t => t !== B.AIR;
+const opaque = t => t !== B.AIR && t !== B.BARRIER;
+
+// ---------- meshing ----------
+const FACES = [
+  { n: [1, 0, 0], s: 2, sh: .8, c: [[1, 1, 0, 0, 0], [1, 1, 1, 1, 0], [1, 0, 1, 1, 1], [1, 0, 0, 0, 1]] },
+  { n: [-1, 0, 0], s: 2, sh: .8, c: [[0, 1, 1, 0, 0], [0, 1, 0, 1, 0], [0, 0, 0, 1, 1], [0, 0, 1, 0, 1]] },
+  { n: [0, 0, 1], s: 2, sh: .68, c: [[1, 1, 1, 0, 0], [0, 1, 1, 1, 0], [0, 0, 1, 1, 1], [1, 0, 1, 0, 1]] },
+  { n: [0, 0, -1], s: 2, sh: .68, c: [[0, 1, 0, 0, 0], [1, 1, 0, 1, 0], [1, 0, 0, 1, 1], [0, 0, 0, 0, 1]] },
+  { n: [0, 1, 0], s: 0, sh: 1, c: [[0, 1, 0, 0, 0], [0, 1, 1, 0, 1], [1, 1, 1, 1, 1], [1, 1, 0, 1, 0]] },
+  { n: [0, -1, 0], s: 1, sh: .5, c: [[0, 0, 1, 0, 0], [0, 0, 0, 0, 1], [1, 0, 0, 1, 1], [1, 0, 1, 1, 0]] }
+];
+const verts = [];
+for (let y = 0; y < SY; y++) for (let z = -R; z <= R; z++) for (let x = -R; x <= R; x++) {
+  const t = get(x, y, z); if (!t || t === B.BARRIER) continue;
+  const bt = BT[t], em = bt[3] || 0;
+  for (const f of FACES) {
+    const qx = x + f.n[0], qy = y + f.n[1], qz = z + f.n[2];
+    if (qy < 0) continue;
+    if (opaque(get(qx, qy, qz))) continue;
+    const ti = bt[f.s], tx = ti % 8, ty = Math.floor(ti / 8);
+    const ax0 = f.n[0] ? 1 : 0, ay0 = f.n[1] ? 1 : 0; // which axis is the normal
+    const quad = f.c.map(([cx, cy, cz, u, v]) => {
+      let ao = 3;
+      if (!em) {
+        const dims = [[cx, 1, 0, 0], [cy, 0, 1, 0], [cz, 0, 0, 1]].filter((_, i) => f.n[i] === 0);
+        const s1 = dims[0][0] ? 1 : -1, s2 = dims[1][0] ? 1 : -1;
+        const a = [dims[0][1] * s1, dims[0][2] * s1, dims[0][3] * s1], b = [dims[1][1] * s2, dims[1][2] * s2, dims[1][3] * s2];
+        const o1 = opaque(get(qx + a[0], qy + a[1], qz + a[2])) ? 1 : 0, o2 = opaque(get(qx + b[0], qy + b[1], qz + b[2])) ? 1 : 0;
+        const oc = opaque(get(qx + a[0] + b[0], qy + a[1] + b[1], qz + a[2] + b[2])) ? 1 : 0;
+        ao = o1 && o2 ? 0 : 3 - (o1 + o2 + oc);
+      }
+      const L = em ? 1 : f.sh * (.52 + .48 * ao / 3);
+      return [x + cx, y + cy, z + cz, (tx * 16 + .02 + u * 15.96) / 128, (ty * 16 + .02 + v * 15.96) / 64, L, em, ao];
+    });
+    const order = quad[0][7] + quad[2][7] > quad[1][7] + quad[3][7] ? [0, 1, 2, 0, 2, 3] : [1, 2, 3, 1, 3, 0];
+    for (const i of order) verts.push(quad[i][0], quad[i][1], quad[i][2], quad[i][3], quad[i][4], quad[i][5], quad[i][6]);
+    void ax0; void ay0;
+  }
+}
+const worldBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, worldBuf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(verts), gl.STATIC_DRAW);
+const worldCount = verts.length / 7;
+
+// unit cube for the character
+const cubeV = [];
+for (const f of FACES) { const q = f.c.map(c => [c[0] - .5, c[1] - .5, c[2] - .5]); for (const i of [0, 1, 2, 0, 2, 3]) cubeV.push(...q[i], ...f.n); }
+const cubeBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, cubeBuf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(cubeV), gl.STATIC_DRAW);
+const skyBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, skyBuf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+
+// particles
+const SNOW_N = touch ? 900 : 1700, snow = new Float32Array(SNOW_N * 3), snowSp = new Float32Array(SNOW_N);
+for (let i = 0; i < SNOW_N; i++) { snow[i * 3] = (rnd() - .5) * 64; snow[i * 3 + 1] = rnd() * 30; snow[i * 3 + 2] = (rnd() - .5) * 64; snowSp[i] = .9 + rnd() * 1.4; }
+const snowBuf = gl.createBuffer();
+const EMB_N = 46, emb = new Float32Array(EMB_N * 3), embV = new Float32Array(EMB_N * 4);
+const cab = BLD[0].chimney;
+const SMK_N = 26, smk = new Float32Array(SMK_N * 3), smkV = new Float32Array(SMK_N * 2);
+const resetEmber = i => { emb[i * 3] = .5 + (rnd() - .5) * .6; emb[i * 3 + 1] = 5.6 + rnd() * .3; emb[i * 3 + 2] = .5 + (rnd() - .5) * .6; embV[i * 4] = (rnd() - .5) * .5; embV[i * 4 + 1] = 1.2 + rnd() * 1.6; embV[i * 4 + 2] = (rnd() - .5) * .5; embV[i * 4 + 3] = rnd() * 2; };
+const resetSmoke = i => { smk[i * 3] = cab[0] + .5 + (rnd() - .5) * .4; smk[i * 3 + 1] = 14.2 + rnd() * .5; smk[i * 3 + 2] = cab[1] + .5 + (rnd() - .5) * .4; smkV[i * 2] = .5 + rnd() * .5; smkV[i * 2 + 1] = rnd() * 6; };
+for (let i = 0; i < EMB_N; i++) { resetEmber(i); emb[i * 3 + 1] += rnd() * 3; }
+for (let i = 0; i < SMK_N; i++) { resetSmoke(i); smk[i * 3 + 1] += rnd() * 8; }
+const embBuf = gl.createBuffer(), smkBuf = gl.createBuffer();
+const FL_N = 80, fl = new Float32Array(FL_N * 3), flV = new Float32Array(FL_N * 4), flBuf = gl.createBuffer();
+const resetFlame = i => { const a = rnd() * 6.283, r = rnd() * .32; fl[i * 3] = .5 + Math.cos(a) * r; fl[i * 3 + 1] = 4.95; fl[i * 3 + 2] = .5 + Math.sin(a) * r; flV[i * 4] = 1.3 + rnd() * 1.4; flV[i * 4 + 1] = 0; flV[i * 4 + 2] = .35 + rnd() * .45; flV[i * 4 + 3] = (rnd() - .5) * .6; };
+for (let i = 0; i < FL_N; i++) { resetFlame(i); flV[i * 4 + 1] = rnd() * flV[i * 4 + 2]; }
+
+// ---------- player, camera, physics ----------
+const P = { x: .5, y: GROUND, z: 6.5, vy: 0, ground: true, face: 0, yaw: 0, pitch: -.2, dist: 8.5, walk: 0, moving: 0 };
+const RAD = .3, HT = 1.7;
+const solidAt = (x, y, z) => { const ix = Math.floor(x), iy = Math.floor(y), iz = Math.floor(z); if (ix < -R || ix > R || iz < -R || iz > R) return true; return iy >= 0 && iy < SY && solid(get(ix, iy, iz)); };
+function hits(px, py, pz) {
+  for (let y = Math.floor(py + .01); y <= Math.floor(py + HT - .01); y++)
+    for (let z = Math.floor(pz - RAD); z <= Math.floor(pz + RAD); z++)
+      for (let x = Math.floor(px - RAD); x <= Math.floor(px + RAD); x++) if (solidAt(x + .5, y + .5, z + .5)) return true;
+  return false;
+}
+function moveAxis(dx, dz) {
+  const nx = P.x + dx, nz = P.z + dz;
+  if (!hits(nx, P.y, nz)) { P.x = nx; P.z = nz; return; }
+  if (P.ground && !hits(nx, P.y + 1.01, nz) && !hits(P.x, P.y + 1.01, P.z)) { P.y = Math.floor(P.y + 1.01); P.x = nx; P.z = nz; }
+}
+const keys = new Set(); let stick = [0, 0], jumpReq = false;
+let started = false, nearId = null, last = performance.now(), visibleGame = true;
+
+function update(dt, t) {
+  if (!started || panel.open) { P.moving = 0; return; }
+  let fx = 0, fz = 0;
+  if (keys.has("f")) fz += 1; if (keys.has("b")) fz -= 1; if (keys.has("l")) fx -= 1; if (keys.has("r")) fx += 1;
+  fx += stick[0]; fz -= stick[1];
+  const mag = Math.min(1, Math.hypot(fx, fz));
+  if (mag > .05) {
+    const sy = Math.sin(P.yaw), cy = Math.cos(P.yaw);
+    const wx = (sy * fz + cy * fx), wz = (-cy * fz + sy * fx), l = Math.hypot(wx, wz);
+    const sp = (keys.has("run") ? 9 : 5.2) * mag * dt;
+    moveAxis(wx / l * sp, 0); moveAxis(0, wz / l * sp);
+    const target = Math.atan2(wx, -wz); let dA = target - P.face; dA = Math.atan2(Math.sin(dA), Math.cos(dA)); P.face += dA * Math.min(1, dt * 12);
+    P.walk += dt * (keys.has("run") ? 13 : 9) * mag; P.moving = Math.min(1, P.moving + dt * 6);
+  } else P.moving = Math.max(0, P.moving - dt * 6);
+  if (jumpReq && P.ground) { P.vy = 8.2; P.ground = false; } jumpReq = false;
+  P.vy -= 24 * dt; const ny = P.y + P.vy * dt;
+  if (hits(P.x, ny, P.z)) { if (P.vy < 0) { P.y = Math.floor(ny) + 1; P.ground = true; } P.vy = 0; } else { P.y = ny; P.ground = false; }
+  if (P.y < 0) { P.x = .5; P.y = GROUND; P.z = 6.5; }
+  nearId = null;
+  for (const b of BLD) if (Math.hypot(P.x - b.door[0], P.z - b.door[1]) < 3.2 && Math.abs(P.y - GROUND) < 2.5) nearId = b.id;
+  const nb = BLD.find(b => b.id === nearId);
+  const pr = $("#prompt");
+  if (nb) { pr.hidden = false; pr.textContent = touch ? `Go inside: ${nb.name}` : `Press E to go inside: ${nb.name}`; pr.dataset.id = nb.id; } else pr.hidden = true;
+}
+function camera(t) {
+  let yaw = P.yaw, pitch = P.pitch, tx = P.x, ty = P.y + 1.5, tz = P.z, dist = P.dist;
+  if (!started) { yaw = reduce ? .6 : t * .00006 + .6; pitch = -.38; tx = 0; ty = 6; tz = -2; dist = 30; }
+  const f = [Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), -Math.cos(yaw) * Math.cos(pitch)];
+  if (started) { let d = .5; while (d < dist) { if (solidAt(tx - f[0] * d, ty - f[1] * d, tz - f[2] * d)) { d -= .35; break; } d += .25; } dist = Math.max(1.2, Math.min(dist, d)); }
+  const eye = [tx - f[0] * dist, ty - f[1] * dist, tz - f[2] * dist];
+  return { eye, f, target: [tx, ty, tz] };
+}
+
+// ---------- labels and warp ----------
+const labels = $("#labels"), warp = $("#warp");
+for (const b of BLD) {
+  const el = document.createElement("button"); el.className = "lab"; el.type = "button";
+  el.innerHTML = `${esc(b.name)}<small>${esc(b.sub)}</small>`;
+  el.addEventListener("click", () => goTo(b.id, true));
+  labels.appendChild(el); b.el = el;
+  const lh = { cabin: 13.6, workshop: 10.2, tower: 18.4, igloo: 11, post: 11.2 }[b.kind]; b.lab = [b.x + .5, lh, b.z + .5];
+  const w = document.createElement("button"); w.className = "wbtn"; w.type = "button"; w.textContent = b.name; w.addEventListener("click", () => goTo(b.id, true)); warp.appendChild(w);
+}
+function goTo(id, open) {
+  const b = BLD.find(q => q.id === id);
+  if (!started) startGame();
+  P.x = b.door[0]; P.z = b.door[1]; P.y = GROUND; P.vy = 0;
+  const dx = b.x + .5 - P.x, dz = b.z + .5 - P.z; P.face = Math.atan2(dx, -dz); P.yaw = P.face;
+  if (open) openPanel(id);
+}
+$("#prompt").addEventListener("click", e => openPanel(e.currentTarget.dataset.id));
+
+// ---------- input ----------
+const KM = { KeyW: "f", ArrowUp: "f", KeyS: "b", ArrowDown: "b", KeyA: "l", ArrowLeft: "l", KeyD: "r", ArrowRight: "r", ShiftLeft: "run", ShiftRight: "run" };
+const gameInView = () => { const r = game.getBoundingClientRect(); return r.top < innerHeight * .5 && r.bottom > innerHeight * .5; };
+window.addEventListener("keydown", e => {
+  if (!started || panel.open || /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || "") || !gameInView()) return;
+  if (KM[e.code]) { keys.add(KM[e.code]); e.preventDefault(); }
+  else if (e.code === "Space") { jumpReq = true; e.preventDefault(); }
+  else if ((e.code === "KeyE" || e.code === "Enter") && nearId && !e.repeat) { if (e.code === "Enter" && document.activeElement && document.activeElement.tagName === "BUTTON") return; openPanel(nearId); e.preventDefault(); }
+});
+window.addEventListener("keyup", e => { if (KM[e.code]) keys.delete(KM[e.code]); });
+window.addEventListener("blur", () => keys.clear());
+panel.addEventListener("close", () => keys.clear());
+let drag = null;
+cv.addEventListener("pointerdown", e => { if (!started) return; drag = { id: e.pointerId, x: e.clientX, y: e.clientY }; try { cv.setPointerCapture(e.pointerId); } catch (err) {} });
+cv.addEventListener("pointermove", e => {
+  if (!drag || drag.id !== e.pointerId) return;
+  P.yaw += (e.clientX - drag.x) * .006; P.pitch = Math.max(-1.1, Math.min(.15, P.pitch - (e.clientY - drag.y) * .004));
+  drag.x = e.clientX; drag.y = e.clientY;
+});
+const endDrag = e => { if (drag && drag.id === e.pointerId) drag = null; };
+cv.addEventListener("pointerup", endDrag); cv.addEventListener("pointercancel", endDrag);
+const st = $("#stick"), knob = st.firstElementChild; let sid = null;
+const stickMove = e => { const r = st.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2; let dx = (e.clientX - cx) / (r.width / 2), dy = (e.clientY - cy) / (r.height / 2); const l = Math.hypot(dx, dy); if (l > 1) { dx /= l; dy /= l; } stick = [dx, dy]; knob.style.transform = `translate(${dx * 36}px,${dy * 36}px)`; };
+st.addEventListener("pointerdown", e => { sid = e.pointerId; try { st.setPointerCapture(sid); } catch (err) {} stickMove(e); e.preventDefault(); });
+st.addEventListener("pointermove", e => { if (e.pointerId === sid) stickMove(e); });
+const stickEnd = e => { if (e.pointerId === sid) { sid = null; stick = [0, 0]; knob.style.transform = ""; } };
+st.addEventListener("pointerup", stickEnd); st.addEventListener("pointercancel", stickEnd);
+$("#jumpBtn").addEventListener("pointerdown", e => { jumpReq = true; e.preventDefault(); });
+
+function startGame() {
+  if (started) return;
+  started = true; $("#start").hidden = true;
+  if (touch) { game.classList.add("touch"); $("#stick").hidden = false; $("#jumpBtn").hidden = false; $("#keys").textContent = "Left stick to walk, drag the screen to look"; }
+  $("#keys").hidden = false;
+  setTimeout(() => { $("#keys").hidden = true; }, touch ? 7000 : 12000);
+}
+$("#startBtn").addEventListener("click", startGame);
+
+// ---------- drawing ----------
+let VW = 0, VH = 0;
+function resize() {
+  const dpr = Math.min(window.devicePixelRatio || 1, touch ? 1.5 : 2);
+  VW = game.clientWidth; VH = game.clientHeight;
+  cv.width = Math.round(VW * dpr); cv.height = Math.round(VH * dpr);
+  gl.viewport(0, 0, cv.width, cv.height);
+}
+const ro = new ResizeObserver(resize); ro.observe(game); resize();
+const io = new IntersectionObserver(es => { visibleGame = es[0].isIntersecting; }); io.observe(game);
+const FOG = [.50, .62, .81], AMB = [.74, .80, .97];
+const lightArr = new Float32Array(LIGHTS * 3).fill(9999);
+function lightsNear(px, pz) {
+  const sorted = lanterns.map(l => [Math.hypot(l[0] - px, l[2] - pz), l]).sort((a, b) => a[0] - b[0]).slice(0, LIGHTS);
+  lightArr.fill(9999); sorted.forEach(([, l], i) => lightArr.set(l, i * 3));
+}
+function common(pr, vp, eye, t) {
+  gl.useProgram(pr.p);
+  gl.uniformMatrix4fv(pr.u.uVP, false, vp);
+  if (pr.u.uCam) gl.uniform3fv(pr.u.uCam, eye);
+  if (pr.u.uFogCol) { gl.uniform3fv(pr.u.uFogCol, FOG); gl.uniform1f(pr.u.uFogNear, 26); gl.uniform1f(pr.u.uFogFar, 82); gl.uniform3fv(pr.u.uAmb, AMB); gl.uniform3f(pr.u.uFire, .5, 5.6, .5); gl.uniform1f(pr.u.uFireK, reduce ? 1 : 1 + .14 * Math.sin(t * .013) * Math.sin(t * .0071)); gl.uniform3fv(pr.u.uL, lightArr); }
+}
+function attrib(pr, name, size, stride, off) { const a = pr.a(name); if (a < 0) return; gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, size, gl.FLOAT, false, stride, off); }
+function cleanup(pr, names) { for (const n of names) { const a = pr.a(n); if (a >= 0) gl.disableVertexAttribArray(a); } }
+const COL = { pants: [.15, .23, .36], boot: [.23, .16, .12], parka: [.78, .2, .23], scarf: [.95, .76, .31], skin: [.94, .79, .65], hat: [.18, .56, .51], pom: [.96, .97, 1], eye: [.1, .1, .16], hand: [.94, .79, .65] };
+function drawCube(m, c) { gl.uniformMatrix4fv(P_SOLID.u.uM, false, m); gl.uniform3fv(P_SOLID.u.uColor, c); gl.drawArrays(gl.TRIANGLES, 0, 36); }
+function drawPlayer(vp, eye, t) {
+  common(P_SOLID, vp, eye, t);
+  gl.bindBuffer(gl.ARRAY_BUFFER, cubeBuf); attrib(P_SOLID, "aPos", 3, 24, 0); attrib(P_SOLID, "aN", 3, 24, 12);
+  const base = M.mul(M.T(P.x, P.y, P.z), M.Ry(-P.face)), sw = Math.sin(P.walk) * .7 * P.moving, bob = Math.abs(Math.sin(P.walk)) * .05 * P.moving;
+  const at = (...ms) => M.chain(base, ...ms);
+  for (const s of [-1, 1]) {
+    drawCube(at(M.T(s * .13, .76, 0), M.Rx(s * sw), M.T(0, -.34, 0), M.S(.24, .68, .26)), COL.pants);
+    drawCube(at(M.T(s * .13, .76, 0), M.Rx(s * sw), M.T(0, -.69, -.02), M.S(.27, .14, .32)), COL.boot);
+    drawCube(at(M.T(s * .37, 1.46 + bob, 0), M.Rx(-s * sw * .8), M.T(0, -.3, 0), M.S(.2, .6, .22)), COL.parka);
+    drawCube(at(M.T(s * .37, 1.46 + bob, 0), M.Rx(-s * sw * .8), M.T(0, -.66, 0), M.S(.18, .13, .2)), COL.hand);
+    drawCube(at(M.T(s * .1, 1.79 + bob, -.222), M.S(.07, .08, .02)), COL.eye);
+  }
+  drawCube(at(M.T(0, 1.13 + bob, 0), M.S(.52, .76, .32)), COL.parka);
+  drawCube(at(M.T(0, 1.48 + bob, 0), M.S(.55, .1, .36)), COL.scarf);
+  drawCube(at(M.T(.12, 1.33 + bob, -.17), M.S(.12, .26, .05)), COL.scarf);
+  drawCube(at(M.T(0, 1.76 + bob, 0), M.S(.44, .44, .44)), COL.skin);
+  drawCube(at(M.T(0, 1.99 + bob, .02), M.S(.48, .16, .48)), COL.hat);
+  drawCube(at(M.T(0, 2.12 + bob, .02), M.S(.15, .15, .15)), COL.pom);
+  cleanup(P_SOLID, ["aPos", "aN"]);
+}
+function drawPoints(buf, data, n, vp, eye, size, color, additive) {
+  gl.useProgram(P_PTS.p); gl.uniformMatrix4fv(P_PTS.u.uVP, false, vp); gl.uniform3fv(P_PTS.u.uCam, eye); gl.uniform1f(P_PTS.u.uSize, size * (VH / 800) * (cv.width / Math.max(1, VW))); gl.uniform4fv(P_PTS.u.uColor, color);
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, data, gl.DYNAMIC_DRAW); attrib(P_PTS, "aPos", 3, 12, 0);
+  gl.blendFunc(gl.SRC_ALPHA, additive ? gl.ONE : gl.ONE_MINUS_SRC_ALPHA);
+  gl.drawArrays(gl.POINTS, 0, n); cleanup(P_PTS, ["aPos"]);
+}
+function stepParticles(dt, t, cx, cz) {
+  const k = reduce ? .35 : 1;
+  for (let i = 0; i < SNOW_N; i++) {
+    const o = i * 3; snow[o + 1] -= snowSp[i] * dt * k; snow[o] += Math.sin(t * .0007 + i) * .25 * dt * k;
+    if (snow[o + 1] < 2) snow[o + 1] += 28;
+    if (snow[o] < cx - 32) snow[o] += 64; else if (snow[o] > cx + 32) snow[o] -= 64;
+    if (snow[o + 2] < cz - 32) snow[o + 2] += 64; else if (snow[o + 2] > cz + 32) snow[o + 2] -= 64;
+  }
+  for (let i = 0; i < EMB_N; i++) { const o = i * 3; embV[i * 4 + 3] += dt; emb[o] += embV[i * 4] * dt; emb[o + 1] += embV[i * 4 + 1] * dt; emb[o + 2] += embV[i * 4 + 2] * dt; if (emb[o + 1] > 8.8 + embV[i * 4 + 3] * .1) resetEmber(i); }
+  for (let i = 0; i < FL_N; i++) { const o = i * 3; flV[i * 4 + 1] += dt; fl[o + 1] += flV[i * 4] * dt; fl[o] += (.5 - fl[o]) * dt * 2.2 + flV[i * 4 + 3] * dt * .3; fl[o + 2] += (.5 - fl[o + 2]) * dt * 2.2; if (flV[i * 4 + 1] > flV[i * 4 + 2]) resetFlame(i); }
+  for (let i = 0; i < SMK_N; i++) { const o = i * 3; smk[o + 1] += smkV[i * 2] * dt; smk[o] += .35 * dt; if (smk[o + 1] > 22) resetSmoke(i); }
+}
+function frame(now) {
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  requestAnimationFrame(frame);
+  if (!visibleGame) return;
+  update(dt, now);
+  const cam = camera(now), eye = cam.eye;
+  const proj = M.persp(1.05, VW / Math.max(1, VH), .1, 220), view = M.look(eye, cam.target, [0, 1, 0]), vp = M.mul(proj, view);
+  lightsNear(eye[0] * .5 + cam.target[0] * .5, eye[2] * .5 + cam.target[2] * .5);
+  stepParticles(dt, now, cam.target[0], cam.target[2]);
+  gl.clearColor(FOG[0], FOG[1], FOG[2], 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  // sky
+  gl.disable(gl.DEPTH_TEST); gl.useProgram(P_SKY.p);
+  const r = V.norm(V.cross(cam.f, [0, 1, 0])), u = V.cross(r, cam.f);
+  gl.uniform3fv(P_SKY.u.uF, cam.f); gl.uniform3fv(P_SKY.u.uR, r); gl.uniform3fv(P_SKY.u.uU, u);
+  gl.uniform1f(P_SKY.u.uTan, Math.tan(1.05 / 2)); gl.uniform1f(P_SKY.u.uAsp, VW / Math.max(1, VH)); gl.uniform1f(P_SKY.u.uT, reduce ? 0 : now / 1000);
+  gl.bindBuffer(gl.ARRAY_BUFFER, skyBuf); attrib(P_SKY, "aP", 2, 8, 0); gl.drawArrays(gl.TRIANGLES, 0, 3); cleanup(P_SKY, ["aP"]);
+  // world
+  gl.enable(gl.DEPTH_TEST); gl.disable(gl.BLEND);
+  common(P_WORLD, vp, eye, now);
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex); gl.uniform1i(P_WORLD.u.uTex, 0);
+  gl.bindBuffer(gl.ARRAY_BUFFER, worldBuf); attrib(P_WORLD, "aPos", 3, 28, 0); attrib(P_WORLD, "aUV", 2, 28, 12); attrib(P_WORLD, "aL", 1, 28, 20); attrib(P_WORLD, "aE", 1, 28, 24);
+  gl.drawArrays(gl.TRIANGLES, 0, worldCount); cleanup(P_WORLD, ["aPos", "aUV", "aL", "aE"]);
+  drawPlayer(vp, eye, now);
+  // particles
+  gl.enable(gl.BLEND); gl.depthMask(false);
+  drawPoints(smkBuf, smk, SMK_N, vp, eye, 260, [.78, .82, .9, .22], false);
+  drawPoints(snowBuf, snow, SNOW_N, vp, eye, 70, [1, 1, 1, .9], false);
+  drawPoints(flBuf, fl, FL_N, vp, eye, 230, [1, .42, .12, .55], true);
+  drawPoints(flBuf, fl, FL_N, vp, eye, 110, [1, .86, .42, .7], true);
+  drawPoints(embBuf, emb, EMB_N, vp, eye, 60, [1, .6, .25, .9], true);
+  gl.depthMask(true); gl.disable(gl.BLEND);
+  // labels
+  for (const b of BLD) {
+    const p = b.lab, cw = vp[3] * p[0] + vp[7] * p[1] + vp[11] * p[2] + vp[15];
+    const far = Math.hypot(p[0] - eye[0], p[2] - eye[2]) > (started ? 58 : 80);
+    if (cw <= .1 || far) { b.el.hidden = true; continue; }
+    const cx = (vp[0] * p[0] + vp[4] * p[1] + vp[8] * p[2] + vp[12]) / cw, cy = (vp[1] * p[0] + vp[5] * p[1] + vp[9] * p[2] + vp[13]) / cw;
+    if (Math.abs(cx) > 1.1 || Math.abs(cy) > 1.1) { b.el.hidden = true; continue; }
+    const sx = (cx * .5 + .5) * VW, sy = (1 - (cy * .5 + .5)) * VH;
+    if (sy < 120 || sx < 60 || sx > VW - 60) { b.el.hidden = true; continue; }
+    b.el.hidden = false; b.el.classList.toggle("near", b.id === nearId);
+    b.el.style.transform = `translate(${sx}px,${sy}px) translate(-50%,-100%)`;
+  }
+}
+function start(data) {
+  if (data && data.started) { startGame(); if (typeof data.x === "number") { P.x = data.x; P.y = data.y; P.z = data.z; P.yaw = data.yaw; P.face = data.face; } }
+  requestAnimationFrame(frame);
+}
+window.claude?.hot?.snapshot?.(() => ({ started, x: P.x, y: P.y, z: P.z, yaw: P.yaw, face: P.face }));
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+}
+</script>
+</body>
+</html>
