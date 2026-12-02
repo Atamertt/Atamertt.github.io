@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<!-- © 2026 Salih Atamert Cam. All rights reserved. The design, code and text of this site may not be copied or reused without permission. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="copyright" content="© 2026 Salih Atamert Cam. All rights reserved.">
+<meta name="author" content="Salih Atamert Cam">
+<title>Atamert Cam</title>
+<meta name="description" content="Salih Atamert Cam, third-year Computer Science Specialist at the University of Toronto. Software engineering, systems programming, databases and machine learning. Looking for Summer 2027 internships in Toronto.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE personal site, confident and calm; a recruiter should get the gist in ten seconds
+   IDEA the real solar system: the Sun is me and each of the eight planets holds one part of my story
+   PICTURE first screen offers two ways in: fly around a live 3D solar system, or read a clean written page
+   COLOUR system: deep space #060913 with a gold Sun; written page: dim night sky #0d1328 with faint stars, text #e6eaf6, gold accent #f4b860, each section marked by its planet's colour
+   TYPE Unbounded for names and headings + Manrope for reading
+   LAYOUT system: full screen, panel slides in from the right (bottom sheet on phones); written page: sticky planet index on the left, sections on the right, one column on phones */
+:root{color-scheme:dark;--space:#060913;--night:#0d1328;--line:rgba(196,210,255,.13);--text:#e6eaf6;--soft:#cfd6ec;--muted:#9ca8c8;--sun:#f4b860}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--space);color:var(--text);font:17px/1.65 Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+body.reading{background:var(--night)}
+a{color:var(--sun);text-underline-offset:3px;font-weight:600}
+a:hover{color:#ffd79a}
+:focus-visible{outline:3px solid #ffc46b;outline-offset:3px}
+h1,h2,h3{font-family:Unbounded,"Trebuchet MS",system-ui,sans-serif;letter-spacing:-.015em;color:#fff}
+[hidden]{display:none !important}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:999px;border:1.5px solid rgba(255,255,255,.3);background:transparent;color:#fff;font:700 16px/1 Manrope,sans-serif;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn:hover{border-color:#fff;color:#fff;background:rgba(255,255,255,.06)}
+.btn.sun{background:var(--sun);border-color:var(--sun);color:#1d1404}
+.btn.sun:hover{background:#ffcd85;border-color:#ffcd85;color:#1d1404}
+.btn.small{min-height:44px;padding:0 16px;font-size:15px}
+.orb{position:relative;display:inline-block;width:.8em;height:.8em;border-radius:50%;flex:none;background:radial-gradient(circle at 32% 30%,rgba(255,255,255,.55),transparent 42%),var(--c);box-shadow:inset -.16em -.12em 0 rgba(0,0,0,.35)}
+.orb.ringed::after{content:"";position:absolute;left:-42%;right:-42%;top:38%;bottom:38%;border:2px solid rgba(236,214,160,.85);border-radius:50%;transform:rotate(-18deg)}
+.dot{width:9px;height:9px;border-radius:50%;flex:none;display:inline-block}
+.live{background:#57e39a;box-shadow:0 0 0 3px rgba(87,227,154,.25)}
+.status{display:inline-flex;align-items:center;gap:10px;font-weight:600;font-size:15px;color:#fff}
+
+/* ===== the solar system ===== */
+.sky{position:relative;height:100svh;min-height:540px;background:var(--space);overflow:hidden}
+.sky canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.sky canvas:active{cursor:grabbing}
+.welcome{position:absolute;inset:0;z-index:6;display:grid;place-items:center;padding:20px;background:radial-gradient(closest-side,rgba(6,9,19,.82),rgba(6,9,19,.45) 75%,rgba(6,9,19,.2))}
+.wcard{max-width:600px;text-align:center;padding:34px 34px 28px;border-radius:24px;background:rgba(10,14,30,.7);border:1px solid rgba(255,255,255,.13)}
+.wcard h1{margin:0;font-size:clamp(32px,5vw,52px);line-height:1.04;font-weight:700}
+.wcard .role{margin:14px auto 0;max-width:38ch;color:var(--soft);font-size:18px}
+.wcard .status{margin-top:16px}
+.choices{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:26px}
+.wcard .hint{margin:20px auto 0;max-width:44ch;font-size:14px;color:var(--muted)}
+.nogl{margin:18px 0 0;color:#ffd79a;font-size:15px}
+.card{position:absolute;left:max(2.5vw,14px);top:max(2.5vw,14px);z-index:3;max-width:380px;padding:16px 18px;border-radius:18px;background:rgba(10,14,30,.72);border:1px solid rgba(255,255,255,.12)}
+.cname{margin:0;font:700 clamp(22px,2.6vw,30px)/1.1 Unbounded,sans-serif;color:#fff;letter-spacing:-.015em}
+.crole{margin:6px 0 0;color:var(--soft);font-size:15px;line-height:1.45}
+.card .status{margin-top:10px}
+.card .hint{margin:10px 0 12px;font-size:14px;color:var(--muted)}
+.nav{position:absolute;right:max(2.5vw,14px);top:max(2.5vw,14px);z-index:3;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;max-width:min(560px,50vw)}
+.pbtn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 13px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(10,14,30,.7);color:#eef2ff;font:600 14px/1 Manrope,sans-serif;cursor:pointer;white-space:nowrap;flex:none}
+.pbtn:hover,.pbtn[aria-current=true]{border-color:rgba(255,255,255,.55);background:rgba(30,38,70,.85)}
+.zoom{position:absolute;left:max(2.5vw,14px);bottom:max(2.5vw,14px);z-index:3;display:flex;flex-direction:column;gap:6px}
+.zoom button{width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(10,14,30,.75);color:#fff;font:600 22px/1 Manrope,sans-serif;cursor:pointer}
+.zoom button:hover{border-color:rgba(255,255,255,.6)}
+.labels{position:absolute;inset:0;z-index:2;pointer-events:none}
+.lab{position:absolute;left:0;top:0;pointer-events:auto;border:0;background:transparent;color:#eef2ff;padding:6px 8px;cursor:pointer;white-space:nowrap;text-align:center;display:grid;justify-items:center;text-shadow:0 1px 3px #000,0 0 8px #000}
+.lab b{font:700 14px/1.1 Manrope,sans-serif}
+.lab small{font:500 12px/1.2 Manrope,sans-serif;color:#aebbe0}
+.lab:hover b{color:#ffd28a}
+.sky.welcoming .card,.sky.welcoming .nav,.sky.welcoming .zoom,.sky.focus .card,.sky.focus .skycopy{display:none}
+.panel{position:absolute;z-index:4;top:0;right:0;bottom:0;width:min(540px,44vw);background:rgba(10,15,32,.97);border-left:1px solid rgba(255,255,255,.12);display:flex;flex-direction:column;transform:translateX(102%);transition:transform .45s cubic-bezier(.2,.8,.2,1);visibility:hidden}
+.panel.open{transform:none;visibility:visible}
+.phead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:18px 22px 12px}
+.phead h2{margin:0;font-size:clamp(24px,2.6vw,32px);line-height:1.1;display:flex;align-items:center;gap:12px}
+#ptitle:focus{outline:none}
+.psub{display:block;margin-top:6px;font-size:14px;color:var(--muted)}
+.pbody{flex:1;overflow:auto;padding:4px 22px 18px;font-size:16px}
+.pbody .entry,.pbody .about,.pbody .contact,.pbody .cols,.pbody .skillrows div{grid-template-columns:minmax(0,1fr)}
+.pbody .entry:first-child{padding-top:0}
+.pbody .lead{font-size:17px}
+.pbody .glance{margin-top:4px}
+.pfoot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding:12px 22px 18px;border-top:1px solid rgba(255,255,255,.12)}
+.gbtn{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid rgba(255,255,255,.28);background:transparent;color:#eef2ff;font:600 15px/1 Manrope,sans-serif;cursor:pointer}
+.gbtn:hover{border-color:#ffd28a;color:#ffd28a}
+
+/* ===== the written page ===== */
+.read{position:relative;min-height:100vh;isolation:isolate}
+.read::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:var(--stars,none),radial-gradient(1100px 620px at 82% -10%,rgba(92,116,214,.22),transparent 62%),radial-gradient(820px 540px at -8% 38%,rgba(244,184,96,.07),transparent 60%),radial-gradient(900px 600px at 50% 120%,rgba(63,111,214,.12),transparent 60%);background-size:600px 600px,auto,auto,auto}
+.topbar{position:sticky;top:0;z-index:10;height:68px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 calc(max(0px,(100% - 1180px) / 2) + max(5vw,18px));background:rgba(13,19,40,.86);border-bottom:1px solid var(--line);backdrop-filter:blur(8px)}
+.brand{display:inline-flex;align-items:center;gap:10px;font:600 16px/1 Unbounded,sans-serif;color:#fff;text-decoration:none}
+.brand:hover{color:#fff}
+.rhead{max-width:1180px;margin:0 auto;padding:clamp(52px,8vw,104px) max(5vw,18px) clamp(36px,5vw,56px)}
+.rhead h1{margin:0;font-size:clamp(40px,6.6vw,78px);line-height:1;font-weight:700;letter-spacing:-.03em}
+#rname:focus{outline:none}
+.rhead .role{margin:20px 0 0;max-width:40ch;font-size:clamp(19px,2.1vw,23px);line-height:1.5;color:var(--soft)}
+.rhead .status{margin-top:20px}
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:26px}
+.layout{max-width:1180px;margin:0 auto;padding:0 max(5vw,18px) 24px;display:grid;grid-template-columns:200px minmax(0,1fr);gap:56px}
+.toc{position:sticky;top:92px;align-self:start;display:grid;gap:2px}
+.toc a{display:flex;align-items:center;gap:10px;min-height:40px;padding:0 12px;border-radius:10px;color:var(--muted);text-decoration:none;font-weight:600;font-size:15px;white-space:nowrap}
+.toc a:hover{color:#fff;background:rgba(255,255,255,.05)}
+.toc a[aria-current=true]{color:#fff;background:rgba(255,255,255,.08)}
+.toc .orb{font-size:16px}
+.rsec{padding:8px 0 56px;scroll-margin-top:90px}
+.rsec + .rsec{padding-top:48px;border-top:1px solid var(--line)}
+.shead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin-bottom:26px}
+.shead h2{display:flex;align-items:center;gap:14px;margin:0;font-size:clamp(28px,3.4vw,38px);line-height:1.1;font-weight:700}
+.seeit{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);color:var(--muted);font-size:14px;text-decoration:none}
+.seeit:hover{color:#fff;border-color:rgba(255,255,255,.4)}
+.lead{margin:0 0 16px;font-size:20px;line-height:1.6;color:#f2f5fc}
+.body p{margin:0 0 14px;max-width:68ch}
+.about{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px 48px;align-items:start}
+.glance{margin:0;padding:20px 22px;border-radius:16px;background:rgba(255,255,255,.045);border:1px solid var(--line)}
+.glance dt{font-size:14px;font-weight:600;color:var(--muted)}
+.glance dd{margin:2px 0 14px;font-weight:600;color:#fff;line-height:1.45}
+.glance dd:last-child{margin-bottom:0}
+.entry{display:grid;grid-template-columns:11.5rem minmax(0,1fr);gap:6px 36px;padding:26px 0;border-top:1px solid var(--line)}
+.entry:first-child{border-top:0;padding-top:0}
+.meta{margin:2px 0 0 !important;font-size:15px;line-height:1.5;color:var(--muted)}
+.meta b{display:block;color:var(--soft);font-weight:600}
+.entry h3{margin:0;font-size:21px;line-height:1.25;font-weight:600}
+.org{margin:6px 0 0 !important;color:var(--sun);font-weight:700;font-size:16px}
+.sum{margin:12px 0 0 !important;color:var(--soft)}
+.entry ul,.plain{margin:12px 0 0;padding-left:20px}
+.entry li,.plain li{margin-bottom:7px}
+li::marker{color:var(--muted)}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0;padding:0;list-style:none}
+.tags li{margin:0;padding:4px 11px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid var(--line);font-size:13px;line-height:1.4;color:var(--soft)}
+.skillrows{display:grid;gap:0}
+.skillrows div{display:grid;grid-template-columns:11.5rem minmax(0,1fr);gap:8px 36px;padding:16px 0;border-top:1px solid var(--line)}
+.skillrows div:first-child{border-top:0;padding-top:0}
+.skillrows dt{font-weight:700;color:#fff}
+.skillrows dd{margin:0}
+.skillrows .tags{margin:0}
+.awards{list-style:none;margin:0;padding:0}
+.awards li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 20px;padding:16px 0;border-top:1px solid var(--line)}
+.awards li:first-child{border-top:0;padding-top:0}
+.awards b{color:#fff}
+.awards span{color:var(--sun);font-weight:700}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 36px}
+.cgroup{margin:0 0 16px;font-size:20px;font-weight:600}
+.cols + .cgroup{margin-top:40px;padding-top:32px;border-top:1px solid var(--line)}
+.cols h4{margin:0 0 8px;font:700 15px/1.3 Manrope,sans-serif;color:var(--muted)}
+.courses{list-style:none;margin:0;padding:0}
+.courses li{padding:8px 0;border-top:1px solid var(--line);line-height:1.45}
+.courses li:first-child{border-top:0}
+.code{display:block;font-size:14px;font-weight:700;color:var(--sun)}
+.facts{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 36px}
+.facts b{display:block;color:#fff;font-size:17px;margin-bottom:4px}
+.facts span{color:var(--soft)}
+.contact{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:28px 48px;align-items:start}
+.links{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:12px}
+.links li{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
+.links .k{width:5.5em;color:var(--muted);font-weight:600}
+.links a{overflow-wrap:anywhere}
+form{display:grid;gap:12px;padding:22px;border-radius:18px;background:rgba(255,255,255,.045);border:1px solid var(--line)}
+label{font-weight:600;font-size:15px;color:#fff}
+input,textarea{width:100%;font:16px/1.45 Manrope,system-ui,sans-serif;color:#fff;background:rgba(6,9,19,.55);border:1px solid rgba(196,210,255,.26);border-radius:12px;padding:11px 13px}
+input:focus,textarea:focus{border-color:var(--sun);outline:none;box-shadow:0 0 0 3px rgba(244,184,96,.25)}
+textarea{min-height:140px;resize:vertical}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.note,.count{font-size:14px;color:var(--muted)}
+.rfoot{max-width:1180px;margin:0 auto;padding:28px max(5vw,18px) 40px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:10px 24px;border-top:1px solid var(--line);color:var(--muted);font-size:15px}
+.legal{margin:0;line-height:1.55}
+.skycopy{position:absolute;right:max(2.5vw,14px);bottom:max(2.5vw,14px);z-index:3;margin:0;font-size:13px;color:rgba(200,210,235,.6)}
+@media(max-width:980px){.about,.contact{grid-template-columns:minmax(0,1fr)}.cols{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:860px){
+  .layout{grid-template-columns:minmax(0,1fr);gap:0}
+  .toc{position:sticky;top:68px;z-index:9;display:flex;gap:6px;overflow-x:auto;margin:0 calc(-1 * max(5vw,18px)) 20px;padding:10px max(5vw,18px);background:rgba(13,19,40,.92);border-bottom:1px solid var(--line);scrollbar-width:none}
+  .toc a{flex:none;border:1px solid var(--line);border-radius:999px}
+  .rsec{scroll-margin-top:140px}
+  .entry,.skillrows div{grid-template-columns:minmax(0,1fr)}
+  .facts{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:760px){
+  .card{right:14px;max-width:none;padding:12px 14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px}
+  .card .crole,.card .hint,.card .status{display:none}
+  .lab small{display:none}.lab{padding:3px 6px}
+  .nav{left:0;right:0;top:auto;bottom:12px;max-width:none;flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;padding:0 14px;scrollbar-width:none}
+  .zoom{bottom:70px}
+  .skycopy{display:none}
+  .panel{top:auto;left:0;width:auto;height:64%;border-left:0;border-top:1px solid rgba(255,255,255,.14);border-radius:20px 20px 0 0;transform:translateY(102%)}
+  .sky.focus .nav,.sky.focus .zoom{display:none}
+  .wcard{padding:26px 20px 22px}
+  .choices .btn{width:100%}
+  .cols{grid-template-columns:minmax(0,1fr)}
+  .topbar .btn{padding:0 14px;font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){.panel{transition:none}}
+</style>
+</head>
+<body>
+<section class="sky welcoming" id="sky" aria-label="Interactive solar system. The Sun and each planet open a part of this page.">
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <div class="labels" id="labels"></div>
+  <div class="welcome" id="welcome">
+    <div class="wcard">
+      <h1>Salih Atamert Cam</h1>
+      <p class="role">Computer Science Specialist at the University of Toronto, focused on software engineering, systems and machine learning.</p>
+      <span class="status"><span class="dot live" aria-hidden="true"></span>Open to Summer 2027 internships in Toronto</span>
+      <div class="choices">
+        <a class="btn sun" id="goExplore" href="#system">Explore the solar system</a>
+        <a class="btn" href="#read">Read the written version</a>
+      </div>
+      <p class="nogl" id="nogl" hidden>This browser can't show the 3D solar system, so the written version is the way in.</p>
+      <p class="hint">Each planet holds part of my story: experience on Jupiter, projects on Venus, education on Earth. You can switch between the two any time.</p>
+    </div>
+  </div>
+  <div class="card" id="card">
+    <p class="cname">Salih Atamert Cam</p>
+    <p class="crole">Computer Science Specialist, University of Toronto</p>
+    <span class="status"><span class="dot live" aria-hidden="true"></span>Open to Summer 2027 internships</span>
+    <p class="hint">Drag to rotate, scroll to zoom, click a planet to open it.</p>
+    <a class="btn small" href="#read">Read the written version</a>
+  </div>
+  <nav class="nav" id="nav" aria-label="Planets"></nav>
+  <p class="skycopy">© 2026 Salih Atamert Cam. All rights reserved.</p>
+  <div class="zoom"><button type="button" id="zin" aria-label="Zoom in">+</button><button type="button" id="zout" aria-label="Zoom out">−</button></div>
+  <aside class="panel" id="panel" role="dialog" aria-modal="false" aria-labelledby="ptitle">
+    <div class="phead"><div><h2 id="ptitle" tabindex="-1"></h2><span class="psub" id="psub"></span></div><button class="gbtn" type="button" id="pclose">Back to the system</button></div>
+    <div class="pbody" id="pbody"></div>
+    <div class="pfoot"><button class="gbtn" type="button" id="pprev"></button><button class="gbtn" type="button" id="pnext"></button></div>
+  </aside>
+</section>
+
+<div class="read" id="read" hidden>
+  <header class="topbar">
+    <a class="brand" href="#read"><span class="orb" style="--c:#f2a23a" aria-hidden="true"></span>Atamert Cam</a>
+    <a class="btn small" href="#system">Back to the solar system</a>
+  </header>
+  <div class="rhead">
+    <h1 id="rname" tabindex="-1">Salih Atamert Cam</h1>
+    <p class="role">Computer Science Specialist at the University of Toronto, focused on software engineering, systems and machine learning.</p>
+    <span class="status"><span class="dot live" aria-hidden="true"></span>Open to Summer 2027 internships in Toronto</span>
+    <div class="actions" id="ractions"></div>
+  </div>
+  <div class="layout">
+    <nav class="toc" id="toc" aria-label="Sections"></nav>
+    <main>
+      <section class="rsec" id="about" data-id="about">
+        <div class="shead"><h2><span class="orb" style="--c:#f2a23a"></span>About me</h2><a class="seeit" href="#system/about">Visit the Sun</a></div>
+        <div class="body about">
+          <div>
+            <p class="lead">I'm a third-year Computer Science Specialist at the University of Toronto, focusing on Artificial Intelligence and Computer Systems. I'm drawn to software that sits close to the machine: processes and memory, databases, and the infrastructure that lets machine learning models run fast and reliably.</p>
+            <p>Most of what I build reflects that. I've written a fault-tolerant multiprocess engine in C, a real-time arcade game in more than 1,500 lines of MIPS assembly, and a Java trading platform designed around Clean Architecture with a team of six. As an IT infrastructure intern, I designed relational schemas in Oracle Database and wrote the SQL that queried them.</p>
+            <p>I'm looking for a Summer 2027 software engineering or machine learning internship in Toronto, ideally on a team working on systems, data or ML infrastructure. If that sounds like your team, I'd love to talk.</p>
+          </div>
+          <dl class="glance">
+            <dt>Studying</dt><dd>Honours B.Sc., Computer Science Specialist, University of Toronto, graduating 2028</dd>
+            <dt>Focus areas</dt><dd>Artificial Intelligence and Computer Systems</dd>
+            <dt>Looking for</dt><dd>Summer 2027 software engineering or machine learning internship</dd>
+            <dt>Based in</dt><dd>Toronto</dd>
+          </dl>
+        </div>
+      </section>
+
+      <section class="rsec" id="experience" data-id="experience">
+        <div class="shead"><h2><span class="orb" style="--c:#c9935e"></span>Experience</h2><a class="seeit" href="#system/experience">Visit Jupiter</a></div>
+        <div class="body">
+          <article class="entry">
+            <p class="meta"><b>Jul 2025 to Aug 2025</b>Istanbul, Türkiye</p>
+            <div>
+              <h3>IT Infrastructure Intern</h3>
+              <p class="org">SFS Software &amp; Consultancy</p>
+              <ul>
+                <li>Designed and implemented relational data models in Oracle Database, normalizing large multi-table schemas and enforcing integrity with primary and foreign key constraints.</li>
+                <li>Wrote SQL queries to filter, join, extract and analyze data across many related tables.</li>
+              </ul>
+              <ul class="tags"><li>Oracle Database</li><li>SQL</li><li>Data modelling</li></ul>
+            </div>
+          </article>
+          <article class="entry">
+            <p class="meta"><b>Nov 2021 to Apr 2022</b>Istanbul, Türkiye</p>
+            <div>
+              <h3>AI Researcher</h3>
+              <p class="org">Marmara University</p>
+              <ul>
+                <li>Led development for a research team applying reinforcement learning to maze navigation.</li>
+                <li>Trained an agent through repeated trial-and-error runs until it learned the best route to the exit.</li>
+              </ul>
+              <ul class="tags"><li>Reinforcement learning</li></ul>
+            </div>
+          </article>
+          <article class="entry">
+            <p class="meta"><b>Dec 2019 to Jun 2020</b>Istanbul, Türkiye</p>
+            <div>
+              <h3>Software Development Program Student</h3>
+              <p class="org">BilgeAdam Academy</p>
+              <ul><li>Completed foundational training in object-oriented programming with C# and the .NET Framework.</li></ul>
+              <ul class="tags"><li>C#</li><li>.NET</li><li>Object-oriented programming</li></ul>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="rsec" id="projects" data-id="projects">
+        <div class="shead"><h2><span class="orb" style="--c:#d9b26f"></span>Projects</h2><a class="seeit" href="#system/projects">Visit Venus</a></div>
+        <div class="body">
+          <article class="entry">
+            <p class="meta"><b>Jan 2026 to Apr 2026</b>Team of 3</p>
+            <div>
+              <h3>Calculatoπ</h3>
+              <p class="sum">A fault-tolerant multiprocess Monte Carlo engine in C for estimating π in any number of dimensions.</p>
+              <ul>
+                <li>Distributes trials across up to 100 worker processes using fork() and pipe-based communication, with a dynamic worker pool and automatic recovery when a worker crashes.</li>
+                <li>Generalized the estimator from 2D to n dimensions, tuned worker logic and memory use, and built the interface for choosing dimension, trial count and confidence interval.</li>
+              </ul>
+              <ul class="tags"><li>C</li><li>POSIX</li><li>Multiprocessing</li><li>IPC</li></ul>
+            </div>
+          </article>
+          <article class="entry">
+            <p class="meta"><b>Feb 2026 to Apr 2026</b></p>
+            <div>
+              <h3>Columns</h3>
+              <p class="sum">A real-time arcade game written from scratch in more than 1,500 lines of MIPS assembly.</p>
+              <ul>
+                <li>Managed memory and registers directly and rendered the game board to a bitmap display.</li>
+                <li>Implemented match detection that clears three or more same-coloured blocks in any direction, plus random columns, movement and collision detection.</li>
+                <li>Added accelerating gravity, adjustable difficulty, pausing and a game-over screen.</li>
+              </ul>
+              <ul class="tags"><li>MIPS Assembly</li></ul>
+            </div>
+          </article>
+          <article class="entry">
+            <p class="meta"><b>Oct 2025 to Dec 2025</b>Team of 6</p>
+            <div>
+              <h3>Banking and Trading Simulation</h3>
+              <p class="sum">A Java platform for portfolio management, account transfers, stock trading and currency exchange, powered by live data from external REST APIs.</p>
+              <ul>
+                <li>Proposed the project, led system design decisions and coordinated how work was split across the team.</li>
+                <li>Structured the codebase around Clean Architecture, keeping business logic independent of the UI and API layers.</li>
+                <li>Built the currency exchange and live rate display features end to end.</li>
+              </ul>
+              <ul class="tags"><li>Java</li><li>Clean Architecture</li><li>REST APIs</li></ul>
+            </div>
+          </article>
+          <article class="entry">
+            <p class="meta"><b>Feb 2025 to Apr 2025</b>Team project, backend lead</p>
+            <div>
+              <h3>Harmonify</h3>
+              <p class="sum">A music recommendation and social matching app built on a graph.</p>
+              <ul>
+                <li>Users pick five favourite songs from a top-200 list, then get song recommendations and matches with compatible users.</li>
+                <li>Designed a similarity score over song attributes such as genre and duration, and ran it on a graph to power both matching and recommendations.</li>
+              </ul>
+              <ul class="tags"><li>Python</li><li>Graph algorithms</li></ul>
+            </div>
+          </article>
+          <article class="entry">
+            <p class="meta"><b>May 2023</b>Improved in 2024 and 2026</p>
+            <div>
+              <h3>Tic-Tac-Toe</h3>
+              <p class="sum">A Java game with an unbeatable rule-based opponent that picks every move by priority: win if it can, block your winning move, then take the strongest open square.</p>
+              <ul class="tags"><li>Java</li></ul>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="rsec" id="skills" data-id="skills">
+        <div class="shead"><h2><span class="orb" style="--c:#c4553a"></span>Skills</h2><a class="seeit" href="#system/skills">Visit Mars</a></div>
+        <div class="body">
+          <dl class="skillrows">
+            <div><dt>Programming languages</dt><dd><ul class="tags"><li>Python</li><li>Java</li><li>C</li><li>C#</li><li>SQL</li><li>R</li><li>MIPS Assembly</li></ul></dd></div>
+            <div><dt>Systems</dt><dd><ul class="tags"><li>Processes, fork and pipes</li><li>Threads and synchronization</li><li>Virtual memory</li><li>File systems</li></ul></dd></div>
+            <div><dt>Data</dt><dd><ul class="tags"><li>Relational database design</li><li>Normalization and key constraints</li><li>SQL</li><li>Oracle Database</li><li>PostgreSQL</li></ul></dd></div>
+            <div><dt>Machine learning</dt><dd><ul class="tags"><li>Training and evaluating models</li><li>Neural networks</li><li>Reinforcement learning</li></ul></dd></div>
+            <div><dt>Tools</dt><dd><ul class="tags"><li>Git</li><li>Linux</li><li>VS Code</li><li>PyCharm</li><li>IntelliJ IDEA</li><li>Logisim</li><li>Saturn (MIPS simulator)</li></ul></dd></div>
+            <div><dt>Spoken languages</dt><dd><ul class="tags"><li>Turkish (native)</li><li>English (full professional)</li><li>German (elementary)</li></ul></dd></div>
+          </dl>
+        </div>
+      </section>
+
+      <section class="rsec" id="education" data-id="education">
+        <div class="shead"><h2><span class="orb" style="--c:#2f7fd1"></span>Education</h2><a class="seeit" href="#system/education">Visit Earth</a></div>
+        <div class="body">
+          <article class="entry">
+            <p class="meta"><b>Sep 2024 to May 2028</b>Toronto, Ontario</p>
+            <div>
+              <h3>University of Toronto</h3>
+              <p class="org">Honours B.Sc., Computer Science Specialist, Trinity College</p>
+              <p class="sum">Focus areas in Artificial Intelligence and Computer Systems. My <a href="#read/awards" data-goto="awards">scholarships</a> and <a href="#read/courses" data-goto="courses">courses</a> are listed below.</p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="rsec" id="awards" data-id="awards">
+        <div class="shead"><h2><span class="orb" style="--c:#9a948d"></span>Awards</h2><a class="seeit" href="#system/awards">Visit Mercury</a></div>
+        <div class="body">
+          <ul class="awards">
+            <li><b>University of Toronto International Scholar Award</b><span>$85,000</span></li>
+            <li><b>President's Scholar of Excellence</b><span>$15,000</span></li>
+            <li><b>Chancellor's Scholarship</b></li>
+            <li><b>Dean's List Scholar</b></li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="rsec" id="courses" data-id="courses">
+        <div class="shead"><h2><span class="orb" style="--c:#7fcfdb"></span>Courses</h2><a class="seeit" href="#system/courses">Visit Uranus</a></div>
+        <div class="body">
+          <h3 class="cgroup">Completed</h3>
+          <div class="cols">
+            <div><h4>Computer science</h4><ul class="courses">
+              <li><span class="code">CSC110</span>Foundations of Computer Science I</li>
+              <li><span class="code">CSC111</span>Foundations of Computer Science II</li>
+              <li><span class="code">CSC207</span>Software Design</li>
+              <li><span class="code">CSC209</span>Software Tools and Systems Programming</li>
+              <li><span class="code">CSC236</span>Theory of Computation</li>
+              <li><span class="code">CSC258</span>Computer Organization</li>
+              <li><span class="code">CSC263</span>Data Structures and Analysis</li>
+              <li><span class="code">CSC194</span>Impactful Video Game Design</li>
+            </ul></div>
+            <div><h4>Math, statistics and logic</h4><ul class="courses">
+              <li><span class="code">MAT137</span>Calculus with Proofs</li>
+              <li><span class="code">MAT223</span>Linear Algebra I</li>
+              <li><span class="code">MAT235</span>Multivariable Calculus</li>
+              <li><span class="code">STA237</span>Probability, Statistics and Data Analysis I</li>
+              <li><span class="code">PHL245</span>Modern Symbolic Logic</li>
+            </ul></div>
+            <div><h4>Other subjects</h4><ul class="courses">
+              <li><span class="code">MGT100</span>Fundamentals of Management</li>
+              <li><span class="code">PCL102</span>The Art of Drug Discovery</li>
+            </ul></div>
+          </div>
+          <h3 class="cgroup">In progress and next</h3>
+          <div class="cols">
+            <div><h4>This term, Fall 2026</h4><ul class="courses">
+              <li><span class="code">CSC311</span>Machine Learning</li>
+              <li><span class="code">CSC343</span>Database Systems</li>
+              <li><span class="code">CSC369</span>Operating Systems</li>
+              <li><span class="code">CSC300</span>Computers and Society</li>
+            </ul></div>
+            <div><h4>Next term, Winter 2027</h4><ul class="courses">
+              <li><span class="code">CSC373</span>Algorithm Design, Analysis and Complexity</li>
+              <li><span class="code">CSC367</span>Parallel Programming</li>
+              <li><span class="code">CSC384</span>Artificial Intelligence</li>
+              <li><span class="code">CSC301</span>Software Engineering</li>
+              <li><span class="code">CSC320</span>Visual Computing</li>
+            </ul></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="rsec" id="saturn" data-id="saturn">
+        <div class="shead"><h2><span class="orb ringed" style="--c:#d8bd85"></span>Saturn</h2><a class="seeit" href="#system/saturn">Visit Saturn</a></div>
+        <div class="body">
+          <p class="lead">Saturn is my favourite planet in the solar system. It isn't quite as cool as J1407b, a distant object whose ring system is roughly 200 times larger than Saturn's, but it's still fascinating.</p>
+          <ul class="facts">
+            <li><b>It would float</b><span>Saturn is the only planet in our solar system that's less dense than water. Find a big enough bathtub and it would bob on the surface.</span></li>
+            <li><b>Its rings are mostly ice</b><span>They stretch up to 282,000 km from the planet, yet the main rings are only about 10 metres thick on average.</span></li>
+            <li><b>There's a hexagon on top</b><span>A six-sided jet stream circles the north pole. Voyager first spotted it, and Cassini studied it up close.</span></li>
+            <li><b>Its days are short</b><span>One full rotation takes about 10.7 hours.</span></li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="rsec" id="contact" data-id="contact">
+        <div class="shead"><h2><span class="orb" style="--c:#3f6fd6"></span>Contact</h2><a class="seeit" href="#system/contact">Visit Neptune</a></div>
+        <div class="body contact">
+          <div>
+            <p class="lead">Hiring for Summer 2027, or just want to talk about systems or machine learning? I'd be glad to hear from you.</p>
+            <ul class="links" id="links"></ul>
+          </div>
+          <form id="mail" data-noclone>
+            <label for="c-subj">Subject</label>
+            <input id="c-subj" name="subject" maxlength="120" value="Summer 2027 internship">
+            <label for="c-msg">Message</label>
+            <textarea id="c-msg" name="message" maxlength="2000" placeholder="Hi Atamert, ..."></textarea>
+            <span class="count" id="count">0/2000</span>
+            <div class="row">
+              <button class="btn sun" type="submit">Open in my email app</button>
+              <button class="btn" type="button" id="copyMsg">Copy message</button>
+            </div>
+            <p class="note" id="mailNote" role="status">This writes the email for you. Nothing is sent from this page.</p>
+          </form>
+        </div>
+      </section>
+    </main>
+  </div>
+  <footer class="rfoot"><p class="legal">© 2026 Salih Atamert Cam. All rights reserved.<br>The design, code and content of this site may not be copied or reused without permission.</p><a href="#system">Back to the solar system</a></footer>
+</div>
+
+<script>
+{
+// ===== Edit your details here =====
+const CONFIG = {
+  name: "Salih Atamert Cam",
+  email: "xsalihatamertcam@gmail.com",
+  github: "https://github.com/Atamertt",
+  linkedin: "https://www.linkedin.com/in/atamertcam/"
+};
+const $ = s => document.querySelector(s);
+const esc = v => String(v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const short = u => u.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
+
+// ===== Contact details =====
+const rows = [], acts = [];
+if (CONFIG.email) {
+  rows.push(`<li><span class="k">Email</span><a href="mailto:${esc(CONFIG.email)}">${esc(CONFIG.email)}</a><button class="btn small" type="button" data-copy="${esc(CONFIG.email)}">Copy</button></li>`);
+  acts.push(`<a class="btn sun" href="mailto:${esc(CONFIG.email)}">Email me</a>`);
+}
+if (CONFIG.linkedin) { rows.push(`<li><span class="k">LinkedIn</span><a href="${esc(CONFIG.linkedin)}">${esc(short(CONFIG.linkedin))}</a></li>`); acts.push(`<a class="btn" href="${esc(CONFIG.linkedin)}">LinkedIn</a>`); }
+if (CONFIG.github) { rows.push(`<li><span class="k">GitHub</span><a href="${esc(CONFIG.github)}">${esc(short(CONFIG.github))}</a></li>`); acts.push(`<a class="btn" href="${esc(CONFIG.github)}">GitHub</a>`); }
+$("#links").innerHTML = rows.join("");
+$("#ractions").innerHTML = acts.join("");
+if (!CONFIG.email) $("#mail").hidden = true;
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-copy]"); if (!b) return;
+  const old = b.textContent;
+  Promise.resolve().then(() => navigator.clipboard.writeText(b.dataset.copy))
+    .then(() => { b.textContent = "Copied"; }, () => { b.textContent = "Select and copy"; })
+    .finally(() => setTimeout(() => { b.textContent = old; }, 1800));
+});
+const msg = $("#c-msg"), note = $("#mailNote");
+msg.addEventListener("input", () => { $("#count").textContent = `${msg.value.length}/2000`; });
+$("#mail").addEventListener("submit", e => {
+  e.preventDefault();
+  if (!msg.value.trim()) { note.textContent = "Write a message first, then open it in your email app."; msg.focus(); return; }
+  try { window.location.href = `mailto:${CONFIG.email}?subject=${encodeURIComponent($("#c-subj").value)}&body=${encodeURIComponent(msg.value)}`; } catch (err) {}
+  note.textContent = `Your email app should open with the message filled in. If it doesn't, copy the message and send it to ${CONFIG.email}.`;
+});
+$("#copyMsg").addEventListener("click", () => {
+  if (!msg.value.trim()) { note.textContent = "Write a message first, then copy it."; msg.focus(); return; }
+  Promise.resolve().then(() => navigator.clipboard.writeText(`Subject: ${$("#c-subj").value}\n\n${msg.value}`))
+    .then(() => { note.textContent = `Copied. Paste it into an email to ${CONFIG.email}.`; },
+          () => { note.textContent = "Copying isn't allowed here. Select the message and copy it yourself."; });
+});
+
+// ===== The Sun and the eight planets =====
+// Sizes and distances are compressed so every planet stays visible; order, looks, tilts and relative speeds follow the real ones.
+// type: 0 Earth, 1 Mercury, 2 Venus, 3 Mars, 4 Jupiter, 5 Saturn, 6 Uranus, 7 Neptune, 8 moon
+const BODIES = [
+  { id: "about", name: "About me", planet: "the Sun", R: 0, r: 5, sun: true, tint: "#f2a23a" },
+  { id: "awards", name: "Awards", planet: "Mercury", R: 8.8, r: .55, period: .24, type: 1, spin: .03, tilt: 0, tint: "#9a948d", atm: [.05, .05, .05] },
+  { id: "projects", name: "Projects", planet: "Venus", R: 11.6, r: .92, period: .62, type: 2, spin: -.02, tilt: .05, tint: "#d9b26f", atm: [1, .85, .55] },
+  { id: "education", name: "Education", planet: "Earth", R: 14.6, r: 1, period: 1, type: 0, spin: .14, tilt: .41, tint: "#2f7fd1", atm: [.35, .6, 1], moons: [{ R: 2.1, r: .27, w: .9, a: [.66, .65, .63], b: [.42, .41, .4] }] },
+  { id: "skills", name: "Skills", planet: "Mars", R: 17.8, r: .7, period: 1.88, type: 3, spin: .13, tilt: .44, tint: "#c4553a", atm: [1, .55, .35] },
+  { id: "experience", name: "Experience", planet: "Jupiter", R: 28.5, r: 2.7, period: 11.86, type: 4, spin: .3, tilt: .05, tint: "#c9935e", atm: [1, .9, .7],
+    moons: [{ R: 3.9, r: .14, w: 1.4, a: [.95, .85, .4], b: [.7, .5, .2] }, { R: 4.6, r: .12, w: 1, ph: 2, a: [.9, .88, .82], b: [.7, .62, .52] }, { R: 5.5, r: .2, w: .7, ph: 4, a: [.7, .66, .6], b: [.45, .42, .38] }, { R: 6.6, r: .18, w: .45, ph: 1, a: [.5, .47, .44], b: [.32, .3, .28] }] },
+  { id: "saturn", name: "Saturn", planet: "my favourite planet", R: 37, r: 2.3, period: 29.46, type: 5, spin: .27, tilt: .47, tint: "#d8bd85", atm: [1, .9, .65], ring: "saturn", moons: [{ R: 6.2, r: .2, w: .35, a: [.85, .6, .3], b: [.7, .45, .2] }] },
+  { id: "courses", name: "Courses", planet: "Uranus", R: 43.5, r: 1.45, period: 84, type: 6, spin: -.18, tilt: 1.71, tint: "#7fcfdb", atm: [.6, .9, 1], ring: "uranus" },
+  { id: "contact", name: "Contact", planet: "Neptune", R: 49.5, r: 1.4, period: 164.8, type: 7, spin: .19, tilt: .49, tint: "#3f6fd6", atm: [.4, .6, 1] }
+];
+for (const b of BODIES) b.w = b.period ? .2 / Math.pow(b.period, .6) : 0;
+const PH = { awards: .6, projects: 2.1, education: 4.4, skills: 1.2, experience: 5.5, saturn: 3.3, courses: .2, contact: 2.6 };
+for (const b of BODIES) b.ph = PH[b.id] || 0;
+const ORDER = BODIES.map(b => b.id);
+const secs = Object.fromEntries([...document.querySelectorAll(".rsec")].map(s => [s.dataset.id, s]));
+const sky = $("#sky"), panel = $("#panel"), pbody = $("#pbody"), read = $("#read"), welcome = $("#welcome");
+let focusId = null, lastFocusEl = null, focusDragged = false, zoom = 1;
+const clampZoom = z => Math.max(.3, Math.min(1.8, z));
+const byId = id => BODIES.find(b => b.id === id);
+const setHash = h => { try { history.replaceState(null, "", h); } catch (err) {} };
+function fillPanel(id) {
+  const b = byId(id);
+  $("#ptitle").innerHTML = `<span class="orb${b.ring === "saturn" ? " ringed" : ""}" style="--c:${b.tint}"></span>${esc(b.name)}`;
+  $("#psub").textContent = b.sun ? "The Sun" : (b.id === "saturn" ? "My favourite planet" : b.planet);
+  const c = secs[id].querySelector(".body").cloneNode(true);
+  c.querySelectorAll("[data-noclone]").forEach(n => n.remove());
+  c.querySelectorAll("[id]").forEach(n => n.removeAttribute("id"));
+  if (id === "contact" && CONFIG.email) { const p = document.createElement("p"); p.innerHTML = `<a href="#read/contact">Write me a message</a>`; c.appendChild(p); }
+  pbody.replaceChildren(c); pbody.scrollTop = 0;
+  const i = ORDER.indexOf(id), pv = byId(ORDER[(i + ORDER.length - 1) % ORDER.length]), nx = byId(ORDER[(i + 1) % ORDER.length]);
+  $("#pprev").textContent = `Previous: ${pv.name}`; $("#pprev").dataset.to = pv.id;
+  $("#pnext").textContent = `Next: ${nx.name}`; $("#pnext").dataset.to = nx.id;
+  document.querySelectorAll(".pbtn").forEach(x => x.setAttribute("aria-current", x.dataset.id === id ? "true" : "false"));
+}
+function openBody(id, fromEl) {
+  if (!focusId) lastFocusEl = fromEl || document.activeElement;
+  focusId = id; focusDragged = false; zoom = 1; fillPanel(id);
+  panel.classList.add("open"); sky.classList.add("focus");
+  setHash(`#system/${id}`);
+  setTimeout(() => $("#ptitle").focus({ preventScroll: true }), 60);
+}
+function closeBody(restore = true) {
+  focusId = null; zoom = 1; panel.classList.remove("open"); sky.classList.remove("focus");
+  document.querySelectorAll(".pbtn").forEach(x => x.setAttribute("aria-current", "false"));
+  if (restore) { setHash("#system"); if (lastFocusEl && lastFocusEl.focus && document.contains(lastFocusEl)) lastFocusEl.focus({ preventScroll: true }); }
+}
+$("#pclose").addEventListener("click", () => closeBody());
+$("#pprev").addEventListener("click", e => openBody(e.currentTarget.dataset.to));
+$("#pnext").addEventListener("click", e => openBody(e.currentTarget.dataset.to));
+pbody.addEventListener("click", e => {
+  const g = e.target.closest("[data-goto]"); if (g) { e.preventDefault(); openBody(g.dataset.goto); }
+});
+$("#zin").addEventListener("click", () => { zoom = clampZoom(zoom / 1.35); });
+$("#zout").addEventListener("click", () => { zoom = clampZoom(zoom * 1.35); });
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") { if (focusId) closeBody(); else if (!welcome.hidden && !sky.hidden) location.hash = "#system"; return; }
+  if (sky.hidden || !welcome.hidden || e.target.closest("input,textarea")) return;
+  if (e.key === "+" || e.key === "=") zoom = clampZoom(zoom / 1.25);
+  if (e.key === "-" || e.key === "_") zoom = clampZoom(zoom * 1.25);
+});
+const nav = $("#nav"), labels = $("#labels"), toc = $("#toc");
+for (const b of BODIES) {
+  const n = document.createElement("button"); n.className = "pbtn"; n.type = "button"; n.dataset.id = b.id; n.title = b.sun ? "The Sun" : b.id === "saturn" ? "Saturn" : b.planet;
+  n.innerHTML = `<span class="dot" style="background:${b.tint}"></span>${esc(b.name)}`;
+  n.addEventListener("click", () => openBody(b.id, n)); nav.appendChild(n);
+  const l = document.createElement("button"); l.className = "lab"; l.type = "button";
+  l.innerHTML = b.id === "saturn" ? `<b>Saturn</b><small>my favourite</small>` : `<b>${esc(b.name)}</b><small>${esc(b.sun ? "the Sun" : b.planet)}</small>`;
+  l.addEventListener("click", () => openBody(b.id, l)); labels.appendChild(l); b.el = l;
+}
+// the written page's index follows the page order
+for (const s of document.querySelectorAll(".rsec")) {
+  const b = byId(s.id), a = document.createElement("a");
+  a.href = `#read/${s.id}`; a.dataset.sec = s.id;
+  a.innerHTML = `<span class="orb${b.ring === "saturn" ? " ringed" : ""}" style="--c:${b.tint}" aria-hidden="true"></span>${esc(b.name)}`;
+  toc.appendChild(a);
+}
+const tocLinks = [...toc.querySelectorAll("a")];
+const spy = new IntersectionObserver(es => {
+  for (const en of es) if (en.isIntersecting) tocLinks.forEach(a => a.setAttribute("aria-current", a.dataset.sec === en.target.id ? "true" : "false"));
+}, { rootMargin: "-30% 0px -65% 0px" });
+Object.values(secs).forEach(s => spy.observe(s));
+// faint stars behind the written page
+try {
+  const c = document.createElement("canvas"); c.width = c.height = 600; const x = c.getContext("2d");
+  let s = 11; const r = () => (s = s * 16807 % 2147483647) / 2147483647;
+  for (let i = 0; i < 170; i++) { const big = r() > .9; x.fillStyle = `rgba(226,233,255,${(.12 + r() * .5).toFixed(2)})`; x.beginPath(); x.arc(r() * 600, r() * 600, big ? 1.1 + r() * .6 : .5 + r() * .5, 0, Math.PI * 2); x.fill(); }
+  read.style.setProperty("--stars", `url(${c.toDataURL()})`);
+} catch (err) {}
+
+// ===== Two ways in: #system (explore), #system/<planet>, #read, #read/<section> =====
+function route() {
+  const wasReading = !read.hidden;
+  let [view, sub] = decodeURIComponent(location.hash.slice(1)).split("/");
+  if (secs[view]) { sub = view; view = "read"; }
+  if (view === "read") {
+    if (focusId) closeBody(false);
+    sky.hidden = true; read.hidden = false; document.body.classList.add("reading");
+    const el = sub && secs[sub];
+    if (el) requestAnimationFrame(() => el.scrollIntoView({ behavior: wasReading && !reduce ? "smooth" : "auto" }));
+    else { window.scrollTo(0, 0); $("#rname").focus({ preventScroll: true }); }
+  } else {
+    read.hidden = true; sky.hidden = false; document.body.classList.remove("reading"); window.scrollTo(0, 0);
+    const explore = view === "system";
+    welcome.hidden = explore; sky.classList.toggle("welcoming", !explore);
+    if (explore && sub && byId(sub)) { if (focusId !== sub) openBody(sub); }
+    else if (focusId) closeBody(false);
+  }
+}
+// ===== WebGL =====
+const cv = $("#gl");
+const gl = cv.getContext("webgl", { antialias: true, alpha: false }) || cv.getContext("experimental-webgl");
+if (!gl) { $("#nogl").hidden = false; $("#goExplore").hidden = true; }
+route(); window.addEventListener("hashchange", route);
+if (gl) boot();
+function boot() {
+const V = { sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], add: (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]], sc: (a, s) => [a[0] * s, a[1] * s, a[2] * s], cross: (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], dot: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], norm: a => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }, lerp: (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t] };
+const M = {
+  id: () => { const m = new Float32Array(16); m[0] = m[5] = m[10] = m[15] = 1; return m; },
+  mul(a, b) { const o = new Float32Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) { let s = 0; for (let k = 0; k < 4; k++) s += a[k * 4 + r] * b[c * 4 + k]; o[c * 4 + r] = s; } return o; },
+  chain(...ms) { return ms.reduce((a, b) => M.mul(a, b)); },
+  persp(fy, asp, n, f) { const t = 1 / Math.tan(fy / 2), m = new Float32Array(16); m[0] = t / asp; m[5] = t; m[10] = (f + n) / (n - f); m[11] = -1; m[14] = 2 * f * n / (n - f); return m; },
+  look(e, c, u) { const z = V.norm(V.sub(e, c)), x = V.norm(V.cross(u, z)), y = V.cross(z, x); return new Float32Array([x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -V.dot(x, e), -V.dot(y, e), -V.dot(z, e), 1]); },
+  T(x, y, z) { const m = M.id(); m[12] = x; m[13] = y; m[14] = z; return m; },
+  S(s) { const m = M.id(); m[0] = m[5] = m[10] = s; return m; },
+  Ry(a) { const m = M.id(), c = Math.cos(a), s = Math.sin(a); m[0] = c; m[2] = -s; m[8] = s; m[10] = c; return m; },
+  Rz(a) { const m = M.id(), c = Math.cos(a), s = Math.sin(a); m[0] = c; m[1] = s; m[4] = -s; m[5] = c; return m; }
+};
+function prog(vs, fs) {
+  const mk = (t, src) => { const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
+  const p = gl.createProgram(); gl.attachShader(p, mk(gl.VERTEX_SHADER, vs)); gl.attachShader(p, mk(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(p);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+  const u = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
+  for (let i = 0; i < n; i++) { const nm = gl.getActiveUniform(p, i).name.replace(/\[0\]$/, ""); u[nm] = gl.getUniformLocation(p, nm); }
+  return { p, u, a: nm => gl.getAttribLocation(p, nm) };
+}
+const PREC = `#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+`;
+const NOISE = `float h3(vec3 p){p=fract(p*.3183099+vec3(.71,.113,.419));p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float vn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
+return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
+float fbm(vec3 p){float s=0.,a=.5;for(int i=0;i<5;i++){s+=a*vn(p);p=p*2.03+vec3(1.7,9.2,3.1);a*=.5;}return s;}`;
+const VS_SPH = `attribute vec3 aPos;uniform mat4 uVP,uM;varying vec3 vO,vW,vN;void main(){vO=aPos;vec4 w=uM*vec4(aPos,1.);vW=w.xyz;vN=normalize((uM*vec4(aPos,0.)).xyz);gl_Position=uVP*w;}`;
+const P_PLANET = prog(VS_SPH, PREC + `uniform sampler2D uLand;uniform vec3 uCam,uA,uB,uAtm;uniform float uType,uT;varying vec3 vO,vW,vN;` + NOISE + `
+#define C(r,g,b) (vec3(float(r),float(g),float(b))/255.)
+void main(){vec3 p=normalize(vO);float lat=asin(clamp(p.y,-1.,1.));float lon=atan(-p.z,p.x);vec3 col;float spec=0.;
+if(uType<.5){ // Earth
+  vec2 uv=vec2(lon/6.2831853+.5,.5-lat/3.1415927);vec4 m=texture2D(uLand,uv);
+  float n=fbm(p*9.);float land=smoothstep(.47,.53,m.r+(n-.5)*.35);float ice=smoothstep(.45,.6,m.g)+smoothstep(.95,.975,abs(p.y)+(n-.5)*.04);
+  vec3 ocean=mix(C(8,30,78),C(22,82,140),smoothstep(.1,.5,m.r)*.6);
+  float la=abs(lat);float dry=smoothstep(.17,.3,la)*smoothstep(.62,.45,la)*smoothstep(.4,.62,fbm(p*3.5+2.));
+  vec3 grn=mix(C(52,92,44),C(96,116,60),fbm(p*7.));vec3 des=mix(C(196,160,104),C(170,128,80),fbm(p*9.));
+  vec3 tun=C(120,110,84);vec3 lc=mix(grn,des,dry);lc=mix(lc,tun,smoothstep(.95,1.15,la));
+  col=mix(ocean,lc,land);col=mix(col,C(236,242,248),clamp(ice,0.,1.));spec=(1.-land)*(1.-clamp(ice,0.,1.));
+  float cl=smoothstep(.55,.75,fbm(p*3.+vec3(uT*.012,0.,uT*.006))+.12*sin(lat*6.));col=mix(col,vec3(.98),cl*.75);spec*=1.-cl;}
+else if(uType<1.5){ // Mercury
+  float n=fbm(p*4.);col=mix(C(98,92,86),C(160,152,144),n);col*=.72+.4*fbm(p*16.);
+  float cr=fbm(p*7.+5.);col*=1.-.35*smoothstep(.62,.66,cr)+.15*smoothstep(.66,.7,cr)*smoothstep(.74,.7,cr);}
+else if(uType<2.5){ // Venus
+  float w=fbm(p*vec3(2.,4.5,2.)+vec3(uT*.004,0.,0.));float b=sin(lat*7.+w*4.+sin(lon)*.6);col=mix(C(226,198,140),C(240,222,182),b*.5+.5);col=mix(col,C(205,170,110),smoothstep(.55,.75,fbm(p*3.+3.))*.4);}
+else if(uType<3.5){ // Mars
+  float n=fbm(p*3.);col=mix(C(176,82,46),C(212,124,78),n);col=mix(col,C(104,56,40),smoothstep(.52,.62,fbm(p*2.+vec3(4.,1.,2.)))*.8);
+  col*=.85+.3*fbm(p*14.);col=mix(col,C(240,236,232),smoothstep(.9,.93,abs(p.y)+(fbm(p*6.)-.5)*.05));}
+else if(uType<4.5){ // Jupiter
+  float w=fbm(p*vec3(2.,7.,2.)+vec3(uT*.006,0.,0.));float y=lat+w*.07;
+  float b=sin(y*13.)*.5+.5,b2=sin(y*29.+1.3)*.5+.5;
+  col=mix(C(222,203,170),C(184,140,98),b);col=mix(col,C(150,104,70),smoothstep(.75,.95,b2)*.55);col=mix(col,C(238,228,212),smoothstep(.85,1.,b)*smoothstep(.3,.0,abs(lat))*.6);
+  vec2 d=vec2((lon-.9)*1.1,(lat+.39)*2.6);float rs=length(d);col=mix(col,C(196,98,62),smoothstep(.24,.16,rs));col=mix(col,C(232,206,172),smoothstep(.27,.24,rs)*smoothstep(.2,.24,rs)*.6);}
+else if(uType<5.5){ // Saturn
+  float w=fbm(p*vec3(2.,6.,2.));float y=lat+w*.04;float b=sin(y*11.)*.5+.5;
+  col=mix(C(230,210,160),C(196,164,108),b);col=mix(col,C(236,222,186),smoothstep(.2,.0,abs(lat))*.5);
+  // the north-pole hexagon
+  float pd=1.5707963-lat;float hx=.866/cos(mod(lon+3.1415927,1.0471976)-.5235988);float hr=.3*hx;
+  col=mix(col,C(168,170,140),smoothstep(hr+.02,hr-.02,pd)*.55);col=mix(col,C(140,134,104),smoothstep(.025,0.,abs(pd-hr))*.45);col=mix(col,C(120,126,120),smoothstep(.1,0.,pd)*.5);}
+else if(uType<6.5){ // Uranus
+  col=mix(C(170,222,230),C(150,210,222),sin(lat*5.+fbm(p*3.)*.6)*.5+.5);col=mix(col,C(200,236,240),smoothstep(.9,1.4,abs(lat))*.4);}
+else if(uType<7.5){ // Neptune
+  float w=fbm(p*vec3(2.,5.,2.));col=mix(C(54,96,200),C(40,74,170),sin(lat*8.+w*3.)*.5+.5);
+  vec2 d=vec2((lon+.6)*1.2,(lat+.36)*2.4);col=mix(col,C(22,44,120),smoothstep(.22,.15,length(d)));
+  col=mix(col,C(225,235,255),smoothstep(.06,0.,abs(lat+.25+.05*sin(lon*3.)))*smoothstep(.5,.75,fbm(p*vec3(6.,2.,6.)))*.7);}
+else { // moons
+  float n=fbm(p*3.);col=mix(uB,uA,n);col=mix(col,uB*.7,smoothstep(.56,.62,fbm(p*2.2+7.))*.6);col*=.8+.3*fbm(p*14.);}
+vec3 N=normalize(vN),L=normalize(-vW),Vd=normalize(uCam-vW);float d=dot(N,L);
+vec3 c=col*(.07+1.02*smoothstep(-.12,.35,d));
+c+=vec3(1.,.95,.85)*spec*pow(max(dot(reflect(-L,N),Vd),0.),60.)*.32*step(0.,d);
+float fr=pow(1.-max(dot(N,Vd),0.),3.);c+=uAtm*fr*.75*smoothstep(-.35,.4,d);
+gl_FragColor=vec4(c,1.);}`);
+const P_SUN = prog(VS_SPH, PREC + `uniform vec3 uCam;uniform float uT;varying vec3 vO,vW,vN;` + NOISE + `
+void main(){vec3 p=normalize(vO);float n=fbm(p*3.+vec3(uT*.05,uT*.03,0.))+.5*fbm(p*9.-vec3(0.,uT*.08,uT*.04));
+vec3 col=mix(vec3(1.,.42,.08),vec3(1.,.86,.48),smoothstep(.45,1.05,n));float mu=max(dot(normalize(vN),normalize(uCam-vW)),0.);
+col*=.72+.45*mu;col+=vec3(1.,.6,.25)*pow(1.-mu,2.)*.5;gl_FragColor=vec4(col,1.);}`);
+const P_GLOW = prog(
+  `attribute vec2 aC;uniform mat4 uVP;uniform vec3 uCtr,uR,uU;uniform float uSize;varying vec2 vC;void main(){vC=aC;vec3 w=uCtr+(uR*aC.x+uU*aC.y)*uSize;gl_Position=uVP*vec4(w,1.);}`,
+  `precision mediump float;uniform vec3 uCol;uniform float uK;varying vec2 vC;void main(){float d=length(vC);float a=exp(-d*d*9.)*.9+exp(-d*3.6)*.35;a*=smoothstep(1.,.75,d);gl_FragColor=vec4(uCol*a*uK,1.);}`);
+const P_RING = prog(
+  `attribute vec2 aP;uniform mat4 uVP,uM;varying vec2 vP;varying vec3 vW;void main(){vP=aP;vec4 w=uM*vec4(aP.x,0.,aP.y,1.);vW=w.xyz;gl_Position=uVP*w;}`,
+  PREC + `uniform float uKind,uPr;uniform vec3 uPl;varying vec2 vP;varying vec3 vW;` + NOISE + `
+void main(){float r=length(vP);float a;vec3 col;
+if(uKind<.5){ // Saturn: C ring, B ring, Cassini division, A ring with the Encke gap
+  float g=.85+.3*vn(vec3(r*60.,0.,0.));
+  float cR=smoothstep(1.24,1.27,r)*smoothstep(1.54,1.52,r)*.28;
+  float bR=smoothstep(1.52,1.56,r)*smoothstep(1.96,1.94,r)*(.78+.2*sin(r*90.));
+  float aR=smoothstep(2.02,2.05,r)*smoothstep(2.27,2.25,r)*.62*(1.-smoothstep(.012,0.,abs(r-2.21))*.85);
+  a=(cR+bR+aR)*g;col=mix(vec3(.62,.54,.44),vec3(.93,.86,.72),smoothstep(1.3,1.9,r));}
+else { // Uranus: thin, dark rings
+  a=0.;for(int i=0;i<3;i++){float rr=1.66+float(i)*.1;a+=smoothstep(.03,0.,abs(r-rr))*.22;}col=vec3(.62,.68,.72);}
+vec3 L=normalize(-vW);vec3 toP=uPl-vW;float pj=dot(toP,L);float ds=length(toP-L*pj);float sh=pj>0.?mix(.3,1.,smoothstep(uPr*.9,uPr*1.04,ds)):1.;
+gl_FragColor=vec4(col*sh,clamp(a,0.,1.)*.9);}`);
+const P_LINE = prog(`attribute vec3 aPos;uniform mat4 uVP;void main(){gl_Position=uVP*vec4(aPos,1.);}`, `precision mediump float;uniform vec4 uCol;void main(){gl_FragColor=uCol;}`);
+const P_PTS = prog(
+  `attribute vec4 aP;uniform mat4 uVP;uniform float uT,uScale,uRot;varying float vB;
+   void main(){float c=cos(uRot),s=sin(uRot);vec3 p=vec3(aP.x*c-aP.z*s,aP.y,aP.x*s+aP.z*c);gl_Position=uVP*vec4(p,1.);
+   float tw=.75+.25*sin(uT*1.3+aP.w*91.);vB=fract(aP.w)*tw;gl_PointSize=uScale*(.8+fract(aP.w*7.31)*1.9);}`,
+  `precision mediump float;uniform vec3 uCol;varying float vB;void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(uCol*vB*smoothstep(.5,.1,d),1.);}`);
+
+// ===== Earth: maps painted once from rough coastlines (lon, lat), then shaded live =====
+// Map 1: R land, G ice sheets, B dryness. Map 2: R mountains, G rainforest, B city lights.
+const EARTH = {
+  land: [
+    // North America
+    [[-166,68.5],[-163,70],[-156,71.3],[-150,70.4],[-141,69.6],[-135,69],[-128,70],[-121,69.5],[-114,68.5],[-108,68],[-98,67.5],[-95,68.5],[-90,68.8],[-85,69.5],[-81,68.5],[-78,62.5],[-72,61],[-65,60.3],[-64,58],[-61.5,56],[-57.5,54],[-55.7,52],[-57,51.4],[-60,50.2],[-64,50.2],[-66.5,49.3],[-64.5,48.5],[-64.8,47],[-61,46],[-60,45.8],[-63.5,44.6],[-66,43.8],[-70,43.6],[-70.5,42],[-74,40.6],[-75,38.8],[-76,37],[-75.6,35.2],[-77,34.4],[-79,33.2],[-81,31.6],[-81.2,30],[-80.1,26.5],[-80.6,25.2],[-81.7,25.9],[-82.6,27.8],[-83,29.1],[-84.3,30],[-86,30.4],[-89,30.2],[-89.6,29.2],[-90.5,29.1],[-93.8,29.7],[-97,27.8],[-97.4,25.8],[-97.8,22.4],[-96.4,19.3],[-94.6,18.2],[-92,18.6],[-90.6,19.5],[-90.4,21],[-87.4,21.5],[-87.6,19.5],[-88.2,17],[-88.5,15.9],[-86,15.9],[-83.3,15],[-83.6,12],[-83.8,10.8],[-82.2,9],[-79.5,9.6],[-77.4,8.6],[-78.4,8.2],[-80.2,7.5],[-81.8,8.2],[-84.8,9.8],[-85.8,11.2],[-87.6,13.2],[-91.4,13.9],[-94.6,16.2],[-96.6,15.7],[-99.8,16.8],[-105.6,20.4],[-105.2,21.9],[-106.4,23.5],[-109.4,26.6],[-112.2,29.4],[-114.7,31.6],[-114.6,30.6],[-113.4,29],[-112.1,27],[-110.4,24.2],[-109.5,23.1],[-110.2,23.5],[-112.1,24.9],[-114,27.4],[-115,29.5],[-117.1,32.5],[-118.5,34],[-120.6,34.6],[-121.9,36.6],[-122.5,37.8],[-123.8,39.8],[-124.2,41.8],[-124.1,43.8],[-123.9,46.2],[-124.7,48.4],[-123,48.9],[-125,50.2],[-127.5,51],[-128,52.5],[-130.5,54.5],[-131.5,55.5],[-134,57.5],[-137,58.8],[-140.5,59.8],[-144,60],[-147.5,60.8],[-150,59.5],[-151.7,59.2],[-150,61],[-152,60.5],[-154,59],[-156.5,57.5],[-158.5,56.2],[-161.8,55],[-164.8,54.5],[-161,55.9],[-158.5,57.6],[-157.5,58.6],[-161.8,58.7],[-162.5,60],[-165,60.8],[-165.2,62.5],[-164,63.3],[-161,63.5],[-161,64.5],[-163.5,64.6],[-166.2,64.6],[-168,65.6],[-164.5,66.5],[-163.8,67.2],[-166,68.5]],
+    [[-80,73.6],[-72,72.5],[-68,70.5],[-66.5,68],[-62,66.8],[-64.5,65.5],[-65.5,63.5],[-68.5,62.7],[-72,64],[-73.5,65.8],[-77,65.4],[-74,67.7],[-79,69.5],[-85,70.5],[-89,73]],
+    [[-118,73],[-107,73.3],[-101,70],[-106,68.8],[-113,68.6],[-118,70],[-119,71.5]],
+    [[-90,77],[-80,76.3],[-78,78.5],[-70,80],[-62,82.2],[-75,83],[-90,81.5],[-94,79.5]],
+    [[-96,76],[-88,77],[-80,76.2],[-80,74.5],[-92,74.5],[-96,74]],
+    [[-125,74],[-116,74.5],[-115,71.8],[-122,71.2],[-126,72]],
+    [[-117,76.5],[-105,76],[-106,74.8],[-115,74.5]],
+    [[-59.3,47.6],[-55.5,51.6],[-53,49.5],[-52.6,47.5],[-53.7,46.6],[-56,47.3]],
+    [[-128.3,50.8],[-125,50],[-123.4,48.4],[-124.8,48.6],[-127,49.8]],
+    [[-73,78.2],[-66,80.5],[-60,82],[-40,83.6],[-22,82.5],[-18,79.5],[-20,75],[-22,72],[-24,70.4],[-28,68.5],[-32,68.3],[-38,65.6],[-42,62],[-43.5,59.8],[-46,61],[-50,63.5],[-52.5,66.5],[-54,69.5],[-55,71.5],[-58,75.5],[-63,76.3],[-68,76.8]],
+    [[-84.9,21.9],[-82,23.1],[-80,23.1],[-77.5,21.8],[-74.2,20.2],[-75.6,19.9],[-77.7,19.9],[-79.5,21.6],[-81.6,22.2],[-83,22]],
+    [[-74.4,18.5],[-72.8,19.9],[-70,19.7],[-68.4,18.6],[-70,18.2],[-72,18.1],[-74.2,18.2]],
+    // South America
+    [[-77.4,8.6],[-76,9.4],[-75.5,10.6],[-74,11.3],[-71.6,12.4],[-71,11],[-68.5,10.6],[-64.5,10.6],[-61.8,10.7],[-60.5,8.4],[-58.5,7],[-55,5.9],[-52,4.8],[-50.5,1.8],[-49.9,-.2],[-48,-1],[-44.5,-2.4],[-41,-2.9],[-38.5,-3.7],[-35.4,-5.2],[-34.8,-7.5],[-35.2,-9.4],[-37.2,-11.6],[-38.8,-13.6],[-39.1,-17.5],[-39.7,-19.7],[-40.9,-22],[-42,-22.9],[-44.5,-23.2],[-46.7,-24],[-48.5,-26.2],[-48.6,-28.4],[-50.1,-30.7],[-52.2,-32.4],[-53.4,-33.7],[-54.9,-34.9],[-56.8,-34.5],[-58.4,-34.3],[-57.5,-36],[-57.6,-38.2],[-62,-38.9],[-62.3,-40.6],[-65,-40.9],[-64.3,-42.3],[-63.8,-42.8],[-65.3,-44.6],[-67.4,-46.4],[-65.8,-47.6],[-68.2,-50.1],[-69,-51.6],[-68.4,-52.4],[-70.5,-53.5],[-72.2,-53.8],[-74.5,-52.5],[-75.3,-48.6],[-74.6,-46],[-73.6,-43.4],[-73.8,-41.8],[-73.4,-39.4],[-73.6,-37.2],[-72.3,-34.4],[-71.5,-32.5],[-71.4,-29.4],[-70.6,-25.4],[-70.2,-21],[-70.3,-18.4],[-71.4,-17.6],[-75.2,-15.3],[-77.2,-12.1],[-79,-8.3],[-81.2,-6],[-81.1,-4.1],[-79.9,-2.2],[-80.9,-1],[-80,1],[-78.8,1.4],[-77.4,3.9],[-77.3,6.6],[-78,7.5]],
+    [[-68.6,-52.6],[-65.3,-54.7],[-68.5,-55.2],[-71.5,-54.2],[-69.5,-52.8]],
+    // Africa
+    [[-17.1,21],[-16,23.8],[-14.8,25.6],[-13.4,27.6],[-11,28.6],[-9.6,30.4],[-9.8,32],[-8.4,33.4],[-6.8,34.1],[-5.9,35.8],[-2,35.1],[1,36.5],[3.2,36.8],[7.6,37],[10,37.3],[11.1,36.9],[10.3,35.7],[11.1,35.2],[10.2,34.2],[11.2,33.1],[12.9,32.9],[15.2,32.3],[15.7,31.4],[18.9,30.3],[20.1,31],[19.9,32.1],[21.6,32.9],[23,32.6],[25.2,31.6],[29,30.9],[31.5,31.5],[32.3,31.3],[32.6,29.9],[33.6,27.3],[35.1,24],[35.6,23.1],[37.2,21],[37.4,18.8],[38.6,17.9],[39.3,15.9],[41.2,14.4],[43.2,12.6],[43.3,11.9],[44.6,10.4],[47.7,11.1],[51.1,11.9],[51.1,10.6],[50.6,9.2],[49.4,6.8],[48,4.4],[46.6,2.9],[44,1],[42,-.9],[40.3,-2.6],[39.2,-4.7],[38.8,-6.5],[39.5,-8.1],[40.4,-10.3],[40.6,-14.2],[39.3,-16.8],[36.9,-18.1],[35.5,-21.2],[35.4,-24.1],[32.6,-25.9],[32.9,-28.2],[31.3,-29.4],[30,-31.3],[27.5,-33.2],[25.9,-33.7],[22.6,-33.9],[20,-34.8],[18.4,-34.1],[17.9,-31.3],[16.3,-28.6],[15.2,-26.6],[14.5,-22.9],[13.4,-20.9],[11.8,-17.2],[11.8,-15.8],[12.5,-13.5],[13.6,-12],[13.2,-9],[12.3,-6.1],[12.2,-5.1],[11.1,-3.9],[9.4,-.5],[9.8,2.3],[9.6,3.7],[8.5,4.5],[6.7,4.3],[5.4,5.9],[4.3,6.3],[1.9,6.1],[-.5,5.3],[-2.8,5],[-4.6,5.2],[-7.5,4.4],[-9.1,5.4],[-11.4,6.8],[-13.1,8.2],[-13.2,9.5],[-14.8,10.6],[-15.1,11.5],[-16.7,12.4],[-17.2,14.6],[-16.5,16.2],[-16.1,18.1],[-16.3,19.8]],
+    [[49.3,-12],[50.5,-15.2],[50.2,-16],[49.5,-17.6],[48.6,-20.5],[47.1,-24.9],[45.4,-25.6],[44,-24.9],[43.3,-22],[44.4,-20],[44,-17.4],[44.4,-16.2],[46.3,-15.8],[47.7,-14.6],[48.9,-12.5]],
+    // Europe and Asia
+    [[-5.6,36],[-6.4,36.8],[-7.4,37.2],[-8.9,37],[-8.8,38.7],[-9.5,39.4],[-8.8,41.2],[-8.9,42.6],[-9.3,43],[-7.7,43.8],[-4.4,43.4],[-1.8,43.4],[-1.2,46.2],[-2.2,47.1],[-4.6,48],[-3,48.8],[-1.4,48.6],[-1.6,49.7],[.2,49.7],[1.6,50.9],[3.3,51.3],[4.5,52.2],[5.1,53.3],[7,53.4],[8.6,53.9],[8.6,55.4],[8.1,56.6],[9.9,57.6],[10.6,57.6],[10.3,56.4],[10.9,56.2],[9.9,55.1],[10.9,54.4],[12.3,54.2],[14.2,53.9],[16.6,54.6],[18.6,54.4],[19.9,54.9],[21.1,55.7],[21.1,56.8],[22.2,57.7],[23.5,59.2],[26,59.6],[28.1,59.5],[30,59.9],[28.7,60.6],[25.6,60.3],[22.8,59.9],[21.3,60.9],[21.5,61.8],[21,63],[22.3,63.8],[24.7,64.9],[25.5,65.5],[23.9,65.8],[22.2,65.7],[21.2,64.8],[20.6,63.8],[18.9,63.2],[17.6,62.2],[17.3,60.6],[18.8,60],[18.4,59.4],[16.6,58.3],[16.4,56.5],[14.4,55.5],[12.9,55.4],[12.6,56.2],[11.7,57.6],[11,59.3],[10.4,59.3],[8.4,58.2],[6.6,58.1],[5.5,59],[5,61],[5.3,62.4],[8,63.5],[10.6,64.6],[12.5,66.2],[14.5,67.9],[16.4,68.8],[19.2,69.8],[23.4,70.7],[26,71],[28.2,71],[31,70.3],[33.1,69.4],[36.5,69],[40.4,67.8],[41.1,66.8],[38,66.1],[34.8,65.9],[34.6,64.5],[37.3,63.8],[40.5,64.6],[43.9,66.1],[44.2,67.6],[46,68.2],[53.7,68.9],[58,68.9],[60,69.6],[65,69.3],[68.6,68.5],[68.5,72.6],[72.6,72.8],[73.6,71.6],[72.8,70.5],[73.2,67.7],[71.6,66.4],[75.5,67.4],[78,68.3],[77.6,72.3],[80.6,73.6],[87,74],[86.8,75.1],[92.3,75.9],[98,76.4],[104.3,77.7],[107.5,76.8],[112,76.2],[113.5,73.7],[118.6,73.6],[123.2,73],[127,73.6],[129,72.4],[131.3,70.8],[136,71.5],[140,72.4],[146,72.3],[150.3,71.6],[155,71],[159.7,70.8],[161.8,69.6],[167.8,69.6],[170.5,70.1],[176,69.8],[180.5,69],[180.5,65],[178,64.5],[176,62.6],[173,61.8],[170.3,60],[166,59.8],[163.5,59.8],[162,58],[163.2,56.2],[162.1,54.8],[160.4,54.3],[158.5,53],[156.7,51],[155.8,53.9],[155.9,56.7],[157,57.8],[159,59.2],[161.5,60.4],[160,61.6],[156.7,61.4],[154.2,59.8],[151.3,59.5],[148.6,59.4],[145,59.4],[142.2,59],[138,56.3],[135.1,54.7],[137.2,54],[139.8,54.2],[141.4,52.2],[140.6,50.1],[140,48.4],[138.5,47],[136,44.6],[133,42.8],[131.1,42.9],[129.7,41.6],[129.7,40.9],[127.5,39.8],[128.4,38.6],[129.4,37],[129.5,35.6],[128.2,34.9],[126.4,34.4],[126.4,36.7],[126.1,37.7],[124.7,38.1],[125.3,39.6],[124.3,39.9],[121.6,39],[121.4,40.9],[122.4,40.4],[121.9,41],[119.6,39.9],[117.8,39],[118.9,37.4],[119.7,37.1],[120.8,37.8],[122.5,37],[120.8,36.1],[119.2,34.9],[120.6,33.4],[121.9,31.7],[121.9,30.9],[121.2,30.4],[122,29.8],[121.6,28.2],[119.6,25.3],[118.7,24.5],[117,23.5],[114.8,22.6],[113.8,22.3],[111.8,21.6],[110.4,21.1],[110.2,20.2],[109.7,21.6],[108,21.6],[106.7,20.7],[105.7,19],[106.6,17.4],[107.4,16.4],[108.9,15.3],[109.3,13.4],[109.2,11.7],[107.9,10.7],[106.4,9.5],[105.1,8.6],[104.8,9.6],[104.3,10.5],[103.1,11.2],[102.6,12.2],[100.9,12.6],[100,13.4],[100,12.3],[99.2,10.3],[99.9,9.2],[100.5,7.4],[101.3,6.8],[102.6,6.2],[103.4,4.8],[103.4,3.4],[104.2,1.4],[103.5,1.3],[101.4,2.8],[100.6,4.2],[100.2,5.3],[100.3,6.6],[98.6,8.4],[98.3,9.6],[98.5,11.4],[97.9,15.6],[97.2,16.9],[95.4,15.7],[94.2,16],[94.3,18.2],[93,19.9],[92.2,21.2],[91.9,22.5],[90.6,22.4],[89.8,21.9],[89,21.8],[87,21.5],[86.5,20.2],[85,19.3],[82.2,16.6],[80.3,15.9],[80.1,13.3],[79.9,10.3],[78.9,9.6],[77.5,8],[76.6,8.9],[75.7,11.3],[74.9,12.7],[74.5,14.6],[73.5,16],[72.8,19.2],[72.6,21.4],[72.8,22.5],[70.5,20.9],[69.2,22.1],[70.5,22.7],[68.2,23.7],[66.7,25.4],[64.5,25.2],[61.5,25.1],[59.6,25.4],[57.4,25.7],[56.5,27.1],[54.7,26.5],[52.5,27.6],[50.1,30.1],[48.6,29.9],[48,30],[47.3,29.4],[48.4,28.6],[49.3,27.5],[50.1,26.6],[50.2,25.6],[50.8,24.8],[51.6,25.8],[51.6,24.2],[54,24.1],[55.4,25.4],[56.4,26.4],[56.4,24.9],[57.4,23.9],[58.7,23.6],[59.8,22.5],[58.5,20.4],[57.7,19],[55.3,17.6],[52.4,16.4],[49.6,14.7],[45.6,13.3],[43.5,12.6],[42.8,14.8],[42.6,16.8],[41.2,19.1],[39.1,21.3],[38.5,23.7],[37.5,25.6],[35.6,28],[34.9,29.5],[34.3,28],[33.6,28.3],[32.6,29.9],[32.3,31.3],[34.2,31.3],[34.9,32.8],[35.5,34.2],[35.9,35.5],[36.2,36.6],[34.7,36.8],[32.5,36.1],[30.6,36.7],[29.2,36.6],[27.6,36.7],[26.4,38.2],[26.6,39.5],[26.2,40.6],[24,40.8],[23.6,40.2],[22.6,40.4],[22.9,39.4],[22.6,38.2],[23.2,37.9],[22.8,36.4],[21.7,36.8],[21.1,37.8],[21.3,38.4],[20.2,39.6],[19.4,40.3],[19.4,41.9],[18.5,42.5],[17,43.2],[15.2,44.2],[13.7,45.1],[13.6,45.8],[12.3,45.4],[12.4,44.2],[13.6,43.5],[14.9,42],[16,41.4],[18.4,40.2],[18.5,39.9],[17,40.5],[16.5,39.5],[17.1,38.9],[16.1,38],[15.7,40],[15,40.2],[14,41],[12.1,41.8],[11.1,42.4],[10.2,43.9],[8.9,44.4],[7.6,43.8],[6.5,43.1],[4.6,43.4],[3.1,43.1],[3.2,41.9],[1,41],[.8,40.7],[-.3,39.3],[.2,38.7],[-.7,37.6],[-2.1,36.7],[-4.4,36.7]],
+    [[-180.5,69],[-178,68.9],[-175,67.6],[-171.8,66.9],[-169.9,66],[-172.3,64.4],[-175,64.8],[-178,64.6],[-180.5,64.9]],
+    [[-5.7,50.1],[-3.5,50.4],[-1,50.7],[1.4,51.2],[1.7,52.7],[.3,53.4],[-.2,54.1],[-1.4,55],[-1.8,55.7],[-2.6,56.2],[-1.8,57.6],[-3.3,58.6],[-5,58.6],[-6.2,57.5],[-5.6,56.3],[-5.8,55.3],[-4.8,54.8],[-3.2,54.9],[-3.1,53.9],[-3,53.3],[-4.6,53.3],[-4.2,52.3],[-5.2,51.8],[-3.2,51.4],[-4.6,51]],
+    [[-6.2,53.9],[-6,52.2],[-7,52.1],[-9.6,51.6],[-10.3,52.2],[-9.3,53.3],[-10.1,54.2],[-8.5,55.2],[-6.5,55.2],[-5.5,54.4]],
+    [[-24,65.5],[-22,66.4],[-18.5,66.2],[-14.6,66.4],[-13.6,65.1],[-15,64.3],[-18,63.4],[-21,63.8],[-22.6,64.2],[-24,64.9]],
+    [[11,79],[16,80],[22,80.5],[27,80],[23,78],[18,76.6],[14,77.5]],
+    [[52,71.5],[56,71],[58,72.5],[60,74],[68,76.8],[63,77],[55,75],[53,73.5]],
+    [[79.9,9.8],[81.9,7.6],[81.6,6.3],[80.1,6],[79.7,8.1]],
+    [[130.9,34],[132.9,35.5],[135.4,35.7],[136.9,37.2],[138.4,37.8],[139.9,39.4],[140,40.7],[141.4,41.4],[142,39.6],[141,38.2],[140.9,36.8],[140.6,35.3],[139.8,34.9],[138.8,34.7],[137,34.6],[135.2,33.8],[133.5,34.3],[131.9,33.9]],
+    [[129.7,33.4],[131.2,33.9],[131.9,32.6],[131.1,31.3],[130.2,31.3],[129.8,32.7]],
+    [[140,41.5],[141,43.2],[141.6,45.4],[142.9,44.7],[145.4,43.3],[143.5,42],[141.2,41.8]],
+    [[142,46],[143.5,46.5],[143,49],[144.5,49],[143.2,52],[143,54.3],[142.6,53.6],[141.7,51],[142.1,48],[141.9,46.6]],
+    [[120,18.5],[122.3,18.4],[122.2,16.2],[121.6,14],[124,13.2],[123.9,12.3],[122.5,13.5],[121,13.8],[120.6,14.5],[119.8,16.4]],
+    [[122,7.2],[123.5,8],[125.3,9.6],[126.6,7.2],[126.2,6.1],[124.9,5.8],[124,6.4],[123.4,7.6]],
+    [[117.1,8.3],[119.7,11.3],[119.3,11.4],[116.9,8.6]],
+    [[109,1.3],[109.6,2],[111,1.7],[111.8,2.8],[113.2,3.2],[114.6,4.5],[115.6,5.5],[116.8,6.9],[117.7,6.2],[119.2,5.2],[118.2,4.5],[117.7,3.5],[117.9,1],[118.9,.9],[117.6,.1],[117.3,-1.6],[116.5,-2.8],[116,-3.8],[114.5,-3.6],[113,-3.1],[111.6,-3.2],[110.2,-2.9],[110.1,-1.6],[109.1,-.5]],
+    [[95.3,5.6],[97.5,5.2],[98.7,3.8],[100.3,2.2],[101.5,1.9],[103.7,1],[104.3,-1.2],[105.8,-2.8],[106,-4.5],[105.8,-5.8],[104.6,-5.9],[102.3,-4],[101,-2.5],[100.1,-.7],[98.9,1.6],[97.6,2.8],[95.9,4.3]],
+    [[105.2,-6.8],[106,-5.9],[108.2,-6.3],[110.4,-6.9],[112.6,-6.9],[114.6,-7.7],[114.4,-8.7],[112,-8.3],[110,-8.1],[108,-7.8],[106.4,-7.4]],
+    [[119.4,-5.6],[119.6,-3.5],[118.9,-2.8],[119.8,.2],[120.9,1.3],[124.4,1.3],[125.2,1.4],[124.5,.4],[121.5,.5],[120.3,.3],[120.9,-1.4],[123.3,-.9],[122,-2.3],[122.4,-3.8],[121.3,-4.8],[120.4,-3],[120.4,-5.5]],
+    [[131,-1.3],[132.4,-.4],[134.1,-.9],[134.2,-2.6],[135.6,-3.4],[137.9,-1.5],[141,-2.6],[144.6,-3.9],[145.8,-5.3],[147.6,-6.1],[147.2,-7.4],[148.5,-9],[150.8,-10.3],[149.7,-10.6],[147.5,-10],[146,-8.1],[144.3,-7.6],[143.3,-8.3],[142.6,-9.3],[141,-9.1],[139,-8.1],[138.4,-6.8],[137.9,-5.4],[135.2,-4.5],[133.7,-3.6],[132.8,-4.1],[132,-2.8],[133.1,-2.4],[131.9,-1.6]],
+    // Australia and New Zealand
+    [[113.7,-22],[114.2,-26.3],[115,-29.5],[115.6,-31.8],[115,-33.6],[116.6,-35],[118.5,-34.9],[120.9,-33.9],[123.6,-33.9],[126,-32.3],[129,-31.7],[131.3,-31.5],[133.9,-32.5],[135.2,-34.6],[136,-35],[137.7,-33.2],[137.9,-35.6],[139.6,-36],[139.8,-37.3],[141.6,-38.4],[143.6,-38.8],[145,-37.9],[146.4,-39.1],[148.3,-37.8],[150,-37.4],[150.2,-35.6],[151.3,-33.7],[152.5,-32.2],[153.6,-28.9],[153.1,-26.2],[152.9,-25.3],[150.8,-22.6],[149.6,-22.3],[148.7,-20.5],[146.4,-18.9],[146,-17],[145.3,-15],[143.8,-14.3],[143.5,-12.8],[142.5,-10.7],[141.6,-12.6],[141.5,-15],[140.7,-17.4],[139.3,-17.4],[137.4,-15.9],[135.5,-15],[135.9,-13.2],[136.8,-12.2],[136,-11.9],[134.4,-12],[132.6,-11.5],[131.2,-12.1],[129.6,-14.8],[128,-15.2],[126.2,-14.1],[124.7,-15.8],[123.5,-17.2],[122.2,-18.2],[121.1,-19.4],[118.8,-20.3],[116.7,-20.7],[115.4,-21.5]],
+    [[144.6,-40.7],[148.3,-40.9],[148.2,-42.2],[147.3,-43.3],[146,-43.6],[145.2,-42.2]],
+    [[172.7,-34.4],[174.5,-35.8],[175.9,-37.2],[178.5,-37.7],[177.9,-39.2],[176.9,-39.6],[176.2,-41.3],[174.6,-41.3],[175.2,-40.2],[174.2,-39.3],[174.7,-38],[174.3,-36.6]],
+    [[172.7,-40.5],[174.2,-41.6],[173.3,-43],[172.7,-43.9],[171.2,-44.5],[170.6,-45.9],[169.3,-46.6],[166.5,-46],[166.8,-45.2],[168.3,-44],[170.6,-42.9],[171.9,-41.4]]
+  ],
+  antarctica: [[-195,-91],[195,-91],[195,-78],[180,-78],[170,-71.5],[163,-70.5],[150,-68.6],[140,-66.6],[120,-66.5],[100,-66],[88,-66.5],[80,-68],[70,-69.5],[60,-67.3],[45,-68],[33,-69.5],[15,-70],[0,-70.5],[-12,-72],[-20,-73.5],[-30,-77],[-45,-78],[-58,-75],[-61,-72],[-63,-68],[-56.5,-63.4],[-60,-63.8],[-65,-66],[-68,-69],[-72,-71],[-76,-72],[-90,-73],[-100,-74],[-110,-74.5],[-120,-74],[-130,-75],[-145,-76.5],[-155,-78.3],[-165,-78],[-180,-78],[-195,-78]],
+  // seas cut back out of the land
+  seas: [
+    [[27.6,42.5],[28,43.5],[28.6,44.3],[29.7,45.3],[30.8,46.5],[31.7,46.6],[33.6,46],[32.6,45.4],[33.5,44.5],[35,44.8],[36.5,45.2],[37.5,44.7],[38.7,44.3],[39.9,43.4],[41.6,41.5],[40.2,40.9],[38.3,40.9],[36.6,41.3],[35.2,42],[33.3,42],[31.5,41.2],[29.2,41.2],[28,41.5]],
+    [[35,45.3],[35.5,46.3],[37,47],[39,47.2],[38.2,46.4],[37.6,46],[36.6,45.3]],
+    [[46.6,44.6],[47,45.6],[48.7,46.5],[51,47.2],[53.2,46.7],[53,45.3],[51.3,44.5],[52.7,42.5],[54,41.5],[53,40],[53.9,38.9],[53.9,37.3],[51.6,36.8],[50,37.4],[49,38.4],[49.4,40.2],[50.3,40.4],[49.6,40.8],[48.6,41.8],[47.5,43],[47.5,44.2]],
+    [[-95,59],[-94,61],[-90,64],[-86,64.5],[-82,63],[-79,62],[-78,58],[-77,55.5],[-79.5,51.5],[-82,52.8],[-85,55.2],[-88.5,56.5],[-92.5,57.5]],
+    [[-78,66],[-74,67.5],[-73,69.5],[-81,69],[-84,67]]
+  ],
+  // [lon, lat, half-width, half-height]
+  isles: [[-77.3,18.1,1.2,.35],[-66.5,18.2,.7,.22],[-59.5,-51.7,1.3,.5],[14,37.5,1.5,.55],[9,40,.5,.9],[9.1,42.1,.3,.5],[24.9,35.25,1.3,.2],[33.2,35.1,.9,.3],[133.5,33.7,1.2,.5],[121,23.7,.8,1.5],[109.6,19.2,1.1,.8],[123.5,10.5,1.8,1.2],[125.5,-9.2,1.6,.4],[118.5,-8.6,2.5,.3],[128,1,1,1.5],[178,-17.8,.8,.5]],
+  lakes: [[-87.5,47.6,2.8,.8],[-87,44,.6,2],[-82.3,44.8,1,1.2],[-81.2,42.2,1.6,.35],[108,53.5,.5,2.2]],
+  // [polygon or ellipse, strength]
+  arid: [
+    { p: [[-17,15],[-17,27],[-8,30],[0,33],[10,32],[20,30],[32,31],[34,22],[38,16],[30,14],[15,13],[0,14],[-10,15]], v: 1 },
+    { p: [[35,28],[48,29],[56,24],[58,20],[52,16],[44,15],[39,20]], v: .95 },
+    { p: [[48,33],[62,36],[70,34],[71,27],[62,25],[56,27],[50,30]], v: .7 },
+    { e: [71,27,4,3], v: .8 },
+    { p: [[52,40],[52,47],[62,48],[75,46],[80,44],[70,40],[60,37]], v: .6 },
+    { p: [[76,37],[78,42],[90,44],[100,45],[112,44],[115,42],[105,38],[95,37],[85,36]], v: .85 },
+    { p: [[114,-21],[117,-30],[125,-31],[133,-31],[138,-31],[142,-28],[143,-22],[138,-19],[130,-17],[121,-19]], v: .9 },
+    { p: [[12,-17],[14,-28],[18,-32],[22,-30],[26,-26],[25,-20],[18,-17]], v: .7 },
+    { p: [[40,2],[42,10],[51,11],[48,5]], v: .6 },
+    { p: [[-120,35],[-112,38],[-104,35],[-100,28],[-104,23],[-110,24],[-115,30]], v: .65 },
+    { p: [[-110,48],[-100,48],[-98,35],[-104,32],[-110,38]], v: .3 },
+    { p: [[-71,-15],[-68,-18],[-68,-28],[-70,-30],[-71,-26]], v: .85 },
+    { p: [[-72,-38],[-63,-38],[-65,-50],[-71,-52]], v: .55 },
+    { p: [[-17,11],[40,11],[40,16],[-17,16]], v: .35 },
+    { p: [[-42,-4],[-36,-6],[-38,-12],[-43,-10]], v: .35 }
+  ],
+  mountains: [
+    { p: [[73,36],[80,36.5],[90,36],[100,34],[103,29],[97,27],[92,27.5],[84,28],[78,30],[74,33]], v: 1 },
+    { p: [[-80,8],[-75,5],[-77,-2],[-79,-8],[-75,-16],[-70,-22],[-69,-33],[-71,-40],[-73,-48],[-74,-53],[-71,-52],[-70,-42],[-68,-33],[-66,-22],[-67,-16],[-72,-8],[-75,-1],[-77,4]], v: .85 },
+    { p: [[-152,62],[-140,61],[-125,57],[-115,50],[-106,40],[-104,33],[-109,32],[-114,38],[-120,45],[-128,54],[-142,62]], v: .55 },
+    { e: [10,46.3,4,1], v: .8 }, { e: [44,42.5,4,.8], v: .75 }, { e: [39,9,3,4], v: .5 }, { e: [52,32,6,2.5], v: .45 }, { e: [70,38,4,2], v: .8 }, { e: [138,36,1,1.5], v: .5 }, { e: [170.5,-43.5,2,1], v: .7 }, { e: [-110,25,2,4], v: .35 }
+  ],
+  rainforest: [
+    { p: [[-78,2],[-60,6],[-50,0],[-45,-4],[-50,-12],[-60,-14],[-70,-12],[-76,-6]], v: 1 },
+    { p: [[9,4],[18,5],[30,3],[30,-4],[24,-8],[13,-5],[9,-1]], v: 1 },
+    { p: [[-14,9],[-8,8],[-2,7],[6,6],[9,4],[-6,4.5],[-12,7]], v: .7 },
+    { p: [[95,25],[100,22],[109,20],[108,11],[101,6],[98,10],[92,20]], v: .6 },
+    { e: [113,0,5,4], v: 1 }, { e: [101,0,4,4], v: .9 }, { e: [142,-5,6,3], v: 1 }, { e: [-84,12,4,5], v: .7 }, { e: [76,12,2,4], v: .4 }, { e: [-47,-22,4,4], v: .45 }, { e: [146,-17,2,3], v: .4 }
+  ],
+  cities: [
+    [-80,38,9,6,1],[-87,42,3,2,.9],[-120,36,2,4,.8],[-97,31,3,3,.7],[-81,28,1.5,2,.6],[-99,19.5,3,2,.8],[-122.3,47.5,1,1,.6],[-79.4,43.7,1.5,1,.8],[-73.6,45.5,1.2,.8,.6],
+    [5,49,14,7,1],[-1.5,52.5,2.5,2.5,1],[12,43,3,3,.8],[-4,40,4,3,.6],[37.6,55.7,3,2,.7],[32,39.5,6,2,.6],[29,41,1.5,1,.8],[31.2,28,1,4,.9],[31,30.5,1.5,1,.9],[30.5,50.4,4,2,.5],
+    [79,23,8,8,.95],[90,24,2,2,1],[72,31,3,3,.7],[51,35.7,2,2,.6],[50,26,3,2,.7],[46.7,24.7,1,1,.6],
+    [114,32,9,9,1],[121,31,2,2,1],[116.4,40,2,2,.9],[113.5,23,2,1.5,1],[137,36,4,2.5,1],[127.5,36.5,1.5,2,1],[121,14.6,1,1.5,.6],[100.5,13.8,1.5,1.5,.6],[106,15,2,6,.5],[110,-7,4,1,.8],[103.8,1.35,.5,.5,.8],
+    [-45,-22,5,4,.8],[-58.5,-34.6,1.5,1.2,.7],[-70.6,-33.4,.8,.8,.6],[-74,4.6,1.5,2,.5],[-77,-12,.8,.8,.5],[4,7,6,2,.5],[28,-26,2,2,.5],[36.8,-1.3,1,1,.4],[151,-33.8,1.5,1.5,.6],[145,-37.8,1,1,.5],[174.8,-36.9,.6,.6,.4]
+  ]
+};
+const TW = 2048, TH = 1024;
+const toXY = ([lo, la]) => [(lo + 180) / 360 * TW, (90 - la) / 180 * TH];
+function paint(blur, fn) {
+  const c = document.createElement("canvas"); c.width = TW; c.height = TH;
+  const x = c.getContext("2d"); x.fillStyle = "#000"; x.fillRect(0, 0, TW, TH);
+  if (blur) x.filter = `blur(${blur}px)`;
+  const shade = v => { const k = Math.round(Math.max(0, Math.min(1, v)) * 255); x.fillStyle = `rgb(${k},${k},${k})`; };
+  const poly = (pts, v) => { shade(v); x.beginPath(); pts.forEach((p, i) => { const [a, b] = toXY(p); i ? x.lineTo(a, b) : x.moveTo(a, b); }); x.closePath(); x.fill(); };
+  const ell = ([lo, la, rx, ry], v) => { shade(v); const [a, b] = toXY([lo, la]); x.beginPath(); x.ellipse(a, b, rx / 360 * TW, ry / 180 * TH, 0, 0, Math.PI * 2); x.fill(); };
+  fn({ x, poly, ell });
+  return x.getImageData(0, 0, TW, TH).data;
+}
+const shapes = (list, k) => ({ x, poly, ell }) => { x.globalCompositeOperation = "lighter"; for (const s of list) s.p ? poly(s.p, s.v * k) : ell(s.e, s.v * k); };
+const landMask = paint(1.2, ({ poly, ell }) => {
+  EARTH.land.forEach(p => poly(p, 1)); EARTH.isles.forEach(e => ell(e, 1)); poly(EARTH.antarctica, 1);
+  EARTH.seas.forEach(p => poly(p, 0)); EARTH.lakes.forEach(e => ell(e, 0));
+});
+const iceMask = paint(2, ({ poly }) => { poly(EARTH.land[9], 1); poly(EARTH.antarctica, 1); });
+const aridMask = paint(22, shapes(EARTH.arid, .8));
+const mountMask = paint(10, shapes(EARTH.mountains, .85));
+const forestMask = paint(18, shapes(EARTH.rainforest, .8));
+const cityMask = paint(6, ({ x, ell }) => { x.globalCompositeOperation = "lighter"; EARTH.cities.forEach(c => ell(c, c[4] * .7)); });
+function earthTex(r, g, b) {
+  const img = new ImageData(TW, TH), d = img.data;
+  for (let i = 0; i < d.length; i += 4) { d[i] = r[i]; d[i + 1] = g[i]; d[i + 2] = b[i]; d[i + 3] = 255; }
+  const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  return t;
+}
+const earthT1 = earthTex(landMask, iceMask, aridMask), earthT2 = earthTex(mountMask, forestMask, cityMask);
+const P_EARTH = prog(VS_SPH, PREC + `uniform sampler2D uT1,uT2;uniform vec3 uCam;uniform float uT;varying vec3 vO,vW,vN;` + NOISE + `
+#define C(r,g,b) (vec3(float(r),float(g),float(b))/255.)
+void main(){vec3 p=normalize(vO);float lat=asin(clamp(p.y,-1.,1.)),al=abs(lat);
+vec2 uv=vec2(atan(-p.z,p.x)/6.2831853+.5,.5-lat/3.1415927);
+vec4 t1=texture2D(uT1,uv),t2=texture2D(uT2,uv);
+float n=fbm(p*22.);float land=smoothstep(.44,.56,t1.r+(n-.5)*.18);
+float ice=clamp(t1.g+smoothstep(1.36,1.42,lat+(n-.5)*.14),0.,1.);
+vec3 lc=vec3(0.),ocean=vec3(0.);
+if(land>.002){
+  float v=fbm(p*9.+3.),v2=fbm(p*5.+9.),arid=t1.b,forest=t2.g,mount=t2.r;
+  lc=mix(C(48,74,34),C(72,92,46),v);
+  lc=mix(lc,mix(C(26,46,28),C(40,58,36),v),smoothstep(.8,1.,al));
+  lc=mix(lc,mix(C(96,90,72),C(124,114,92),v),smoothstep(1.08,1.2,al));
+  lc=mix(lc,mix(C(18,44,18),C(30,60,24),v),forest);
+  lc=mix(lc,mix(C(122,110,64),C(146,128,78),v),smoothstep(.12,.45,arid)*(1.-forest*.7));
+  lc=mix(lc,mix(C(218,186,134),C(184,134,86),v2),smoothstep(.45,.85,arid));
+  lc=mix(lc,mix(C(100,88,74),C(142,128,110),v2),smoothstep(.2,.7,mount)*.75);
+  float det=fbm(p*64.);
+  lc=mix(lc,C(232,236,240),smoothstep(.72,.95,mount+(n-.5)*.5+(det-.5)*.4)*.85);
+  lc*=.8+.42*det;
+}
+if(land<.998){
+  float shelf=0.;for(int i=0;i<8;i++){float a=float(i)*.785+.4;float rr=(i<4?.004:.009);shelf+=texture2D(uT1,uv+vec2(cos(a)*rr,sin(a)*rr*1.8)).r;}shelf/=8.;
+  ocean=mix(C(4,16,46),C(9,32,78),vn(p*3.+7.)*.6+vn(p*7.)*.4);
+  ocean=mix(ocean,C(14,56,98),smoothstep(.15,.75,shelf)*.35);
+  ocean=mix(ocean,C(30,104,128),smoothstep(.55,.95,shelf)*.22*(1.-smoothstep(.5,.8,al)));
+}
+vec3 col=mix(ocean,lc,land);col=mix(col,mix(C(226,232,240),C(246,248,250),n),ice);
+vec3 N=normalize(vN),L=normalize(-vW),Vd=normalize(uCam-vW);float d=dot(N,L);
+float lit=smoothstep(-.06,.32,d);vec3 tint=mix(vec3(1.,.7,.48),vec3(1.),smoothstep(0.,.35,d));
+vec3 c=col*lit*tint*1.08;
+vec3 H=normalize(L+Vd);float nh=max(dot(N,H),0.);float water=(1.-land)*(1.-ice);
+c+=vec3(1.,.93,.8)*water*(pow(nh,70.)*.55+pow(nh,10.)*.05)*lit;
+float night=1.-smoothstep(-.14,.04,d);
+float sp=smoothstep(.5,.85,vn(p*150.))*.8+smoothstep(.55,.8,vn(p*48.))*.45;
+c+=vec3(1.,.72,.38)*t2.b*land*(1.-ice)*sp*night*1.3;
+float fr=pow(1.-max(dot(N,Vd),0.),2.6);
+c=mix(c,vec3(.42,.62,1.)*smoothstep(-.3,.5,d),fr*.6);
+gl_FragColor=vec4(c+vec3(.006,.008,.014),1.);}`);
+const P_CLOUD = prog(VS_SPH, PREC + `uniform float uT;varying vec3 vO,vW,vN;` + NOISE + `
+void main(){vec3 p=normalize(vO);float a=abs(asin(clamp(p.y,-1.,1.)));
+vec3 q=p*2.2;vec3 w=vec3(fbm(q+vec3(0.,0.,uT*.004)),fbm(q+vec3(5.2,1.3,2.8)),fbm(q+vec3(1.7,9.2,4.1)));
+float n=fbm(q*1.7+w*2.2)+.12*(fbm(p*16.)-.5);
+float prof=.1*exp(-a*a*70.)-.1*exp(-pow((a-.45)/.13,2.))+.07*exp(-pow((a-.95)/.22,2.))-.08*smoothstep(1.2,1.5,a);
+float den=smoothstep(.5,.76,n+prof);
+vec3 N=normalize(vN),L=normalize(-vW);float d=dot(N,L);
+float lit=smoothstep(-.1,.3,d);vec3 tint=mix(vec3(1.,.7,.5),vec3(1.),smoothstep(0.,.3,d));
+gl_FragColor=vec4(vec3(.97,.98,1.)*(.012+lit*1.02)*tint,den*.92);}`);
+const P_ATM = prog(VS_SPH, PREC + `uniform vec3 uCam,uCtr,uCol;uniform float uK;varying vec3 vO,vW,vN;
+void main(){vec3 N=normalize(vN),V=normalize(uCam-vW),L=normalize(-uCtr);
+float t=clamp(-dot(N,V)/.28,0.,1.);float s=dot(normalize(vW-uCtr),L);
+vec3 col=mix(vec3(1.,.5,.25),uCol,smoothstep(-.1,.3,s));
+float a=pow(t,1.5)*smoothstep(-.35,.35,s)*uK;gl_FragColor=vec4(col*a,1.);}`);
+
+// ===== Geometry =====
+function sphere(lat, lon) {
+  const v = [], P = (i, j) => { const th = i / lat * Math.PI, ph = j / lon * 2 * Math.PI; return [Math.sin(th) * Math.cos(ph), Math.cos(th), Math.sin(th) * Math.sin(ph)]; };
+  for (let i = 0; i < lat; i++) for (let j = 0; j < lon; j++) { const a = P(i, j), b = P(i + 1, j), c = P(i + 1, j + 1), d = P(i, j + 1); v.push(...a, ...b, ...c, ...a, ...c, ...d); }
+  return new Float32Array(v);
+}
+const buf = data => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW); return b; };
+const sph = sphere(48, 80), sphBuf = buf(sph), sphN = sph.length / 3;
+const quadBuf = buf(new Float32Array([-1, -1, 1, -1, 1, 1, -1, -1, 1, 1, -1, 1]));
+const ringV = []; for (let i = 0; i <= 200; i++) { const a = i / 200 * Math.PI * 2; ringV.push(Math.cos(a) * 1.2, Math.sin(a) * 1.2, Math.cos(a) * 2.32, Math.sin(a) * 2.32); }
+const ringBuf = buf(new Float32Array(ringV));
+const circV = []; for (let i = 0; i < 240; i++) { const a = i / 240 * Math.PI * 2; circV.push(Math.cos(a), 0, Math.sin(a)); }
+const circBuf = buf(new Float32Array(circV));
+let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+const starArr = new Float32Array(3600 * 4);
+for (let i = 0; i < 3600; i++) {
+  let x, y, z;
+  if (i < 1500) { const a = rnd() * Math.PI * 2, b = (rnd() - .5) * .26; x = Math.cos(a); y = b + Math.sin(a) * .4; z = Math.sin(a); }
+  else { const u = rnd() * 2 - 1, a = rnd() * Math.PI * 2, s = Math.sqrt(1 - u * u); x = s * Math.cos(a); y = u; z = s * Math.sin(a); }
+  const l = Math.hypot(x, y, z), R = 450; starArr.set([x / l * R, y / l * R, z / l * R, .25 + rnd() * .74], i * 4);
+}
+const starBuf = buf(starArr);
+const beltArr = new Float32Array(1200 * 4);
+for (let i = 0; i < 1200; i++) { const a = rnd() * Math.PI * 2, r = 20.6 + rnd() * 3.6 + (rnd() - .5); beltArr.set([Math.cos(a) * r, (rnd() - .5) * .6, Math.sin(a) * r, .35 + rnd() * .6], i * 4); }
+const beltBuf = buf(beltArr);
+
+// ===== Camera and interaction =====
+const cam = { yaw: .5, pitch: -.42, dist: 80, tgt: [0, 0, 0], shiftX: 0, shiftY: 0 };
+let userPitched = false, dragging = null, idle = 0, simT = 0, spinT = 0, W = 0, H = 0, portrait = false, visible = true, lastVP = null;
+const FOV = .9;
+const scale = () => portrait ? { orbit: .6, size: 1.6 } : { orbit: 1, size: 1 };
+const bodyR = b => b.sun ? b.r * (portrait ? 1.2 : 1) : b.r * scale().size;
+function bodyPos(b, t) { if (!b.R) return [0, 0, 0]; const a = b.ph + b.w * t, R = b.R * scale().orbit; return [Math.cos(a) * R, 0, -Math.sin(a) * R]; }
+function resize() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  W = sky.clientWidth; H = sky.clientHeight; if (!W || !H) return; portrait = W / H < .9;
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); gl.viewport(0, 0, cv.width, cv.height);
+}
+const ro = new ResizeObserver(resize); ro.observe(sky); resize();
+const io = new IntersectionObserver(es => { visible = es[0].isIntersecting; }); io.observe(sky);
+// smallest camera distance at which the whole system (Neptune's orbit) fits on screen
+function homeDist() {
+  const ext = 49.5 * scale().orbit + 2.5, asp = W / Math.max(1, H), t = Math.tan(FOV / 2), sy = portrait ? .16 : 0;
+  const cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
+  const fits = d => {
+    for (let i = 0; i < 48; i++) {
+      const a = i / 48 * Math.PI * 2, x = Math.cos(a) * ext, z = Math.sin(a) * ext;
+      // camera space with yaw folded out (the orbit is a circle around the target)
+      const depth = d + z * cp, up = -z * sp;
+      if (depth < 1) return false;
+      const nx = x / (depth * t * asp), ny = up / (depth * t) - sy;
+      if (Math.abs(nx) > .9 || ny > .9 || ny < -.9) return false;
+    }
+    return true;
+  };
+  let lo = 15, hi = 600;
+  for (let i = 0; i < 22; i++) { const m = (lo + hi) / 2; fits(m) ? hi = m : lo = m; }
+  return hi;
+}
+const ptrs = new Map(); let pinch = null;
+const spread = () => { const [a, b] = [...ptrs.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
+cv.addEventListener("pointerdown", e => {
+  ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  try { cv.setPointerCapture(e.pointerId); } catch (err) {}
+  if (ptrs.size === 2) { pinch = { d: Math.max(spread(), 1), z: zoom }; dragging = null; }
+  else if (ptrs.size === 1) dragging = { id: e.pointerId, x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY };
+});
+cv.addEventListener("pointermove", e => {
+  if (!ptrs.has(e.pointerId)) return;
+  ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (pinch && ptrs.size === 2) { zoom = clampZoom(pinch.z * pinch.d / Math.max(spread(), 1)); idle = 0; return; }
+  if (!dragging || dragging.id !== e.pointerId) return;
+  cam.yaw += (e.clientX - dragging.x) * .005; cam.pitch = Math.max(-1.4, Math.min(-.06, cam.pitch - (e.clientY - dragging.y) * .004));
+  if (Math.abs(e.clientY - dragging.y) > 1) userPitched = true;
+  if (focusId) focusDragged = true;
+  dragging.x = e.clientX; dragging.y = e.clientY; idle = 0;
+});
+const endPtr = e => {
+  ptrs.delete(e.pointerId);
+  if (pinch) { if (ptrs.size < 2) pinch = null; dragging = null; return; }
+  if (!dragging || dragging.id !== e.pointerId) return;
+  const moved = Math.hypot(e.clientX - dragging.sx, e.clientY - dragging.sy); dragging = null;
+  if (moved < 6 && e.type === "pointerup") { const r = cv.getBoundingClientRect(); pick(e.clientX - r.left, e.clientY - r.top); }
+};
+cv.addEventListener("pointerup", endPtr); cv.addEventListener("pointercancel", endPtr);
+// mouse wheel and trackpad zoom (panel, buttons and cards keep their normal scrolling)
+sky.addEventListener("wheel", e => {
+  if (!welcome.hidden || e.target.closest(".panel,.nav,.card,.zoom")) return;
+  e.preventDefault();
+  const d = e.deltaMode === 1 ? e.deltaY * 18 : e.deltaMode === 2 ? e.deltaY * 400 : e.deltaY;
+  zoom = clampZoom(zoom * Math.exp(Math.max(-240, Math.min(240, d)) * .0015)); idle = 0;
+}, { passive: false });
+function project(p) {
+  const m = lastVP; if (!m) return null;
+  const w = m[3] * p[0] + m[7] * p[1] + m[11] * p[2] + m[15]; if (w <= .1) return null;
+  const x = (m[0] * p[0] + m[4] * p[1] + m[8] * p[2] + m[12]) / w, y = (m[1] * p[0] + m[5] * p[1] + m[9] * p[2] + m[13]) / w;
+  return { x: (x * .5 + .5) * W, y: (1 - (y * .5 + .5)) * H, w };
+}
+const screenR = (b, w) => bodyR(b) / (w * Math.tan(FOV / 2)) * H / 2;
+function pick(x, y) {
+  let best = null, bd = 1e9;
+  for (const b of BODIES) { const p = project(b.pos); if (!p) continue; const rr = screenR(b, p.w) * (b.ring ? 1.6 : 1) + 14, d = Math.hypot(p.x - x, p.y - y); if (d < rr && d < bd) { bd = d; best = b; } }
+  if (best) openBody(best.id);
+}
+
+// ===== Render =====
+function attrib(pr, name, size, stride, off) { const a = pr.a(name); if (a < 0) return -1; gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, size, gl.FLOAT, false, stride, off); return a; }
+function off(a) { if (a >= 0) gl.disableVertexAttribArray(a); }
+let last = performance.now();
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  if (!visible || !W || !H) return;
+  if (!focusId && !reduce) simT += dt;
+  if (!reduce) spinT += dt;
+  idle += dt;
+  for (const b of BODIES) b.pos = bodyPos(b, simT);
+  const f = focusId ? byId(focusId) : null;
+  const k = reduce ? 1 : 1 - Math.pow(.0015, dt);
+  let pitchGoal = portrait && !f && !dragging && !userPitched ? -.98 : cam.pitch;
+  if (f && !f.sun && !focusDragged && !dragging) {
+    // stand between the Sun and the planet, a little to one side, so it's lit with a soft terminator
+    const ang = Math.atan2(-f.pos[2], f.pos[0]), goalYaw = Math.PI / 2 - ang + (f.id === "education" ? .9 : .6);
+    let dy = (goalYaw - cam.yaw) % (Math.PI * 2); if (dy > Math.PI) dy -= Math.PI * 2; if (dy < -Math.PI) dy += Math.PI * 2;
+    cam.yaw += dy * k; pitchGoal = f.ring === "saturn" ? -.5 : -.24;
+  }
+  cam.pitch += (pitchGoal - cam.pitch) * k;
+  const fr = f ? bodyR(f) : 0;
+  const sheet = W <= 760;
+  let goalD = homeDist();
+  if (f) {
+    // fit the body (with its rings or nearest moon) into the part of the screen the panel leaves free
+    const visW = sheet ? W : W - Math.min(540, W * .44), visH = sheet ? H * .36 : H;
+    const ext = f.sun ? fr * 1.25 : f.ring === "saturn" ? fr * 2.3 : f.id === "education" ? fr * 2.45 : f.id === "experience" ? fr * 1.7 : f.ring === "uranus" ? fr * 1.9 : fr;
+    const px = (ext > fr * 1.3 ? .36 * Math.min(visW, visH * 1.5) : .3 * Math.min(visW, visH));
+    goalD = ext / (px / (H / 2) * Math.tan(FOV / 2));
+  }
+  const goalSX = f && !sheet ? Math.min(.44, 540 / W) : 0, goalSY = f && sheet ? -.62 : (portrait ? .16 : 0);
+  // your zoom on top of the automatic framing, without flying inside a planet
+  const minD = f ? fr * (f.sun ? 1.4 : 1.5) : bodyR(BODIES[0]) * 2.4;
+  if (goalD * zoom < minD) zoom = minD / goalD;
+  goalD *= zoom;
+  cam.tgt = V.lerp(cam.tgt, f ? f.pos : [0, 0, 0], k); cam.dist += (goalD - cam.dist) * k; cam.shiftX += (goalSX - cam.shiftX) * k; cam.shiftY += (goalSY - cam.shiftY) * k;
+  if (!f && !dragging && idle > 2 && !reduce) cam.yaw += dt * .03;
+  const fwd = [Math.sin(cam.yaw) * Math.cos(cam.pitch), Math.sin(cam.pitch), -Math.cos(cam.yaw) * Math.cos(cam.pitch)];
+  const eye = V.sub(cam.tgt, V.sc(fwd, cam.dist));
+  const proj = M.persp(FOV, W / Math.max(1, H), .1, 1500); proj[8] = cam.shiftX; proj[9] = cam.shiftY;
+  const vp = M.mul(proj, M.look(eye, cam.tgt, [0, 1, 0])); lastVP = vp;
+  const right = V.norm(V.cross(fwd, [0, 1, 0])), up = V.cross(right, fwd);
+  const t = reduce ? 0 : now / 1000, dpr = Math.min(window.devicePixelRatio || 1, 2);
+  gl.clearColor(.02, .03, .065, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  // stars
+  gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
+  gl.useProgram(P_PTS.p); gl.uniformMatrix4fv(P_PTS.u.uVP, false, M.mul(proj, M.look([0, 0, 0], fwd, [0, 1, 0])));
+  gl.uniform1f(P_PTS.u.uT, t); gl.uniform1f(P_PTS.u.uScale, dpr * 1.1); gl.uniform1f(P_PTS.u.uRot, 0); gl.uniform3f(P_PTS.u.uCol, .9, .93, 1);
+  gl.bindBuffer(gl.ARRAY_BUFFER, starBuf); let a = attrib(P_PTS, "aP", 4, 16, 0); gl.drawArrays(gl.POINTS, 0, 3600); off(a);
+  gl.enable(gl.DEPTH_TEST); gl.depthMask(false);
+  // orbits
+  gl.useProgram(P_LINE.p); gl.bindBuffer(gl.ARRAY_BUFFER, circBuf); a = attrib(P_LINE, "aPos", 3, 12, 0); gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+  for (const b of BODIES) { if (!b.R) continue; gl.uniformMatrix4fv(P_LINE.u.uVP, false, M.mul(vp, M.S(b.R * scale().orbit))); gl.uniform4f(P_LINE.u.uCol, .7, .78, 1, b.id === focusId ? .4 : .12); gl.drawArrays(gl.LINE_LOOP, 0, 240); }
+  off(a);
+  // asteroid belt
+  gl.useProgram(P_PTS.p); gl.uniformMatrix4fv(P_PTS.u.uVP, false, M.mul(vp, M.S(scale().orbit))); gl.uniform1f(P_PTS.u.uRot, -simT * .015); gl.uniform1f(P_PTS.u.uScale, dpr * 1.3); gl.uniform3f(P_PTS.u.uCol, .72, .64, .55);
+  gl.bindBuffer(gl.ARRAY_BUFFER, beltBuf); a = attrib(P_PTS, "aP", 4, 16, 0); gl.drawArrays(gl.POINTS, 0, 1200); off(a);
+  gl.depthMask(true); gl.disable(gl.BLEND);
+  // the Sun
+  const sun = BODIES[0], sunR = bodyR(sun);
+  gl.useProgram(P_SUN.p); gl.uniformMatrix4fv(P_SUN.u.uVP, false, vp); gl.uniformMatrix4fv(P_SUN.u.uM, false, M.mul(M.Ry(spinT * .02), M.S(sunR)));
+  gl.uniform3fv(P_SUN.u.uCam, eye); gl.uniform1f(P_SUN.u.uT, t);
+  gl.bindBuffer(gl.ARRAY_BUFFER, sphBuf); a = attrib(P_SUN, "aPos", 3, 12, 0); gl.drawArrays(gl.TRIANGLES, 0, sphN); off(a);
+  // planets and moons
+  gl.useProgram(P_PLANET.p); gl.uniformMatrix4fv(P_PLANET.u.uVP, false, vp); gl.uniform3fv(P_PLANET.u.uCam, eye); gl.uniform1f(P_PLANET.u.uT, t);
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, earthT1); gl.uniform1i(P_PLANET.u.uLand, 0);
+  a = attrib(P_PLANET, "aPos", 3, 12, 0);
+  const draw = (m, type, atm, ca, cb) => {
+    gl.uniformMatrix4fv(P_PLANET.u.uM, false, m); gl.uniform1f(P_PLANET.u.uType, type); gl.uniform3fv(P_PLANET.u.uAtm, atm);
+    gl.uniform3fv(P_PLANET.u.uA, ca || [.6, .6, .6]); gl.uniform3fv(P_PLANET.u.uB, cb || [.4, .4, .4]); gl.drawArrays(gl.TRIANGLES, 0, sphN);
+  };
+  for (const b of BODIES) {
+    if (b.sun) continue;
+    const r = bodyR(b);
+    b.ang = Math.atan2(-b.pos[2], b.pos[0]);
+    b.model = M.chain(M.T(...b.pos), M.Ry(b.ang), M.Rz(b.tilt), M.Ry(spinT * b.spin), M.S(r));
+    if (b.type) draw(b.model, b.type, b.atm);
+    (b.moons || []).forEach((mo, j) => {
+      const ang = (mo.ph || 0) + simT * mo.w, s = scale().size, mp = V.add(b.pos, [Math.cos(ang) * mo.R * s, Math.sin(ang * .7) * .15 * s, -Math.sin(ang) * mo.R * s]);
+      draw(M.mul(M.T(...mp), M.S(mo.r * s)), 8, [.08, .08, .09], mo.a, mo.b);
+    });
+  }
+  off(a);
+  // Earth: its own surface shader, then a cloud layer and a thin glowing atmosphere
+  const earth = byId("education"), er = bodyR(earth);
+  gl.useProgram(P_EARTH.p); gl.uniformMatrix4fv(P_EARTH.u.uVP, false, vp); gl.uniformMatrix4fv(P_EARTH.u.uM, false, earth.model);
+  gl.uniform3fv(P_EARTH.u.uCam, eye); gl.uniform1f(P_EARTH.u.uT, t);
+  gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, earthT2); gl.uniform1i(P_EARTH.u.uT2, 1);
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, earthT1); gl.uniform1i(P_EARTH.u.uT1, 0);
+  a = attrib(P_EARTH, "aPos", 3, 12, 0); gl.drawArrays(gl.TRIANGLES, 0, sphN); off(a);
+  // rings
+  gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+  gl.useProgram(P_RING.p); gl.uniformMatrix4fv(P_RING.u.uVP, false, vp); gl.bindBuffer(gl.ARRAY_BUFFER, ringBuf); a = attrib(P_RING, "aP", 2, 8, 0);
+  for (const b of BODIES) if (b.ring) {
+    gl.uniformMatrix4fv(P_RING.u.uM, false, M.chain(M.T(...b.pos), M.Ry(b.ang), M.Rz(b.tilt), M.S(bodyR(b))));
+    gl.uniform1f(P_RING.u.uKind, b.ring === "saturn" ? 0 : 1); gl.uniform3fv(P_RING.u.uPl, b.pos); gl.uniform1f(P_RING.u.uPr, bodyR(b));
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 402);
+  }
+  off(a);
+  // Earth's clouds turn a little faster than the ground below them
+  gl.bindBuffer(gl.ARRAY_BUFFER, sphBuf);
+  gl.useProgram(P_CLOUD.p); gl.uniformMatrix4fv(P_CLOUD.u.uVP, false, vp); gl.uniform1f(P_CLOUD.u.uT, t);
+  gl.uniformMatrix4fv(P_CLOUD.u.uM, false, M.chain(M.T(...earth.pos), M.Ry(earth.ang), M.Rz(earth.tilt), M.Ry(spinT * .17 + 1), M.S(er * 1.012)));
+  a = attrib(P_CLOUD, "aPos", 3, 12, 0); gl.drawArrays(gl.TRIANGLES, 0, sphN); off(a);
+  // the atmosphere: the far side of a slightly larger shell, added as light around the limb
+  gl.blendFunc(gl.ONE, gl.ONE); gl.enable(gl.CULL_FACE); gl.frontFace(gl.CW); gl.cullFace(gl.FRONT);
+  gl.useProgram(P_ATM.p); gl.uniformMatrix4fv(P_ATM.u.uVP, false, vp); gl.uniformMatrix4fv(P_ATM.u.uM, false, M.mul(M.T(...earth.pos), M.S(er * 1.035)));
+  gl.uniform3fv(P_ATM.u.uCam, eye); gl.uniform3fv(P_ATM.u.uCtr, earth.pos); gl.uniform3f(P_ATM.u.uCol, .32, .56, 1); gl.uniform1f(P_ATM.u.uK, .95);
+  a = attrib(P_ATM, "aPos", 3, 12, 0); gl.drawArrays(gl.TRIANGLES, 0, sphN); off(a);
+  gl.disable(gl.CULL_FACE); gl.frontFace(gl.CCW);
+  // the Sun's glow
+  gl.blendFunc(gl.ONE, gl.ONE); gl.disable(gl.DEPTH_TEST);
+  gl.useProgram(P_GLOW.p); gl.uniformMatrix4fv(P_GLOW.u.uVP, false, vp); gl.uniform3fv(P_GLOW.u.uCtr, [0, 0, 0]); gl.uniform3fv(P_GLOW.u.uR, right); gl.uniform3fv(P_GLOW.u.uU, up);
+  gl.uniform1f(P_GLOW.u.uSize, sunR * 4.2); gl.uniform3f(P_GLOW.u.uCol, 1, .62, .25); gl.uniform1f(P_GLOW.u.uK, focusId && focusId !== "about" ? .5 : .8);
+  gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf); a = attrib(P_GLOW, "aC", 2, 8, 0); gl.drawArrays(gl.TRIANGLES, 0, 6); off(a);
+  gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.disable(gl.BLEND);
+  // labels, biggest first, skipping any that would overlap
+  const compact = W <= 760, placed = [], sp = project([0, 0, 0]), sr = sp ? screenR(sun, sp.w) : 0;
+  const order = [...BODIES].sort((p, q) => q.r - p.r);
+  for (const b of order) {
+    const p = project(b.pos);
+    if (!p || focusId || (!b.sun && sp && p.w > sp.w && Math.hypot(p.x - sp.x, p.y - sp.y) < sr)) { b.el.hidden = true; continue; }
+    const rr = screenR(b, p.w) * (b.ring ? .9 : 1);
+    const hit = box => placed.some(q => box.x < q.x + q.w && q.x < box.x + box.w && box.y < q.y + q.h && q.y < box.y + box.h);
+    let box = null;
+    for (const ly of [p.y + rr + 2, p.y - rr - (compact ? 24 : 38)]) {
+      const lw = Math.max(b.name.length, compact ? 0 : b.planet.length) * 7.6 + 14, c = { x: p.x - lw / 2, y: ly, w: lw, h: compact ? 22 : 34 };
+      if (p.x > 30 && p.x < W - 30 && ly > 8 && ly < H - 30 && !hit(c)) { box = c; break; }
+    }
+    if (!box) { b.el.hidden = true; continue; }
+    placed.push(box); b.el.hidden = false; b.el.style.transform = `translate(${p.x}px,${box.y}px) translate(-50%,0)`;
+  }
+}
+requestAnimationFrame(frame);
+}
+}
+</script>
+</body>
+</html>
